@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Mars Colony Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Barlow:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pr:#FF6A00;--pr-glow:rgba(255,106,0,.4);
+  --cr:#FF3B30;--cr-dim:rgba(255,59,48,.15);--cr-glow:rgba(255,59,48,.45);
+  --wa:#FF9500;--wa-dim:rgba(255,149,0,.12);
+  --ok:#32D74B;--ok-dim:rgba(50,215,75,.12);--ok-glow:rgba(50,215,75,.3);
+  --in:#0A84FF;--in-dim:rgba(10,132,255,.12);
+  --pu:#BF5AF2;
+  --bg:#0C0D10;--bg2:#111318;--bg3:#0E0F13;
+  --s1:#161820;--s2:#1C1E28;--s3:#12141C;
+  --b1:rgba(255,255,255,.055);--b2:rgba(255,255,255,.09);--b3:rgba(255,255,255,.14);
+  --bcr:rgba(255,59,48,.28);--bpr:rgba(255,106,0,.22);--bok:rgba(50,215,75,.18);
+  --t1:#F2F4FF;--t2:#8892A8;--t3:#4E5870;--t4:#2C3040;
+  --r:10px;--rs:6px;
+  --ff-head:'Barlow Condensed',sans-serif;
+  --ff-body:'Barlow',sans-serif;
+  --ff-data:'DM Mono',monospace;
+}
+html,body{height:100%;background:var(--bg);color:var(--t1);font-family:var(--ff-body);font-size:13px;overflow:hidden}
+.hidden{display:none!important}
+button{font-family:var(--ff-body)}
+
+/* ═══ SCROLLBAR ═══ */
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
+
+/* ═══ LAYOUT ═══ */
+.app{display:grid;grid-template-columns:192px 1fr;height:100vh;overflow:hidden}
+
+/* ═══════════════ SIDEBAR ═══════════════ */
+.sb{display:flex;flex-direction:column;background:var(--bg2);border-right:1px solid var(--b1);overflow:hidden}
+
+.sb-logo{padding:16px 14px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.sb-mark{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#FF6A00,#FF2D20);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 14px rgba(255,106,0,.35)}
+.sb-mark svg{width:17px;height:17px;fill:#fff}
+.sb-name{font-family:var(--ff-head);font-size:14px;font-weight:700;line-height:1.15}
+.sb-name em{color:var(--pr);font-style:normal}
+.sb-sub{font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+
+.sb-nav{flex:1;padding:8px 7px;overflow-y:auto;display:flex;flex-direction:column;gap:1px}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 9px;border-radius:var(--rs);cursor:pointer;color:var(--t2);font-size:12.5px;font-weight:500;border:1px solid transparent;transition:all .14s;user-select:none;position:relative}
+.ni:hover{background:var(--b1);color:var(--t1)}
+.ni.on{background:rgba(255,106,0,.1);color:var(--t1);border-color:rgba(255,106,0,.16)}
+.ni.on::before{content:'';position:absolute;left:-7px;top:50%;transform:translateY(-50%);width:3px;height:55%;background:var(--pr);border-radius:2px;box-shadow:0 0 8px var(--pr)}
+.ni-ic{width:16px;height:16px;flex-shrink:0;opacity:.55}
+.ni.on .ni-ic{opacity:1;color:var(--pr)}
+.ni-lbl{flex:1;font-size:12px}
+.ni-bd{font-size:8.5px;font-weight:700;padding:2px 5px;border-radius:4px;font-family:var(--ff-data);flex-shrink:0}
+.ni-bd.cr{background:var(--cr-dim);color:var(--cr)}
+.ni-bd.wa{background:var(--wa-dim);color:var(--wa)}
+
+.sb-sec{font-size:8.5px;font-weight:700;color:var(--t3);letter-spacing:.12em;text-transform:uppercase;padding:10px 9px 4px;font-family:var(--ff-head)}
+
+.cs-box{margin:0 7px 6px;padding:9px 10px;background:var(--s2);border:1px solid var(--b1);border-radius:var(--rs)}
+.cs-lbl{font-size:8.5px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;font-family:var(--ff-head);margin-bottom:5px}
+.cs-row{display:flex;align-items:center;gap:6px}
+.cs-dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}
+.cs-val{font-family:var(--ff-head);font-size:13px;font-weight:700;color:var(--ok);letter-spacing:.04em}
+.cs-note{font-size:9px;color:var(--t3);margin-top:4px}
+
+.qa-wrap{padding:0 7px 10px;display:flex;flex-direction:column;gap:2px;flex-shrink:0}
+.qa{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:var(--rs);background:transparent;border:none;cursor:pointer;color:var(--t3);font-size:11.5px;font-family:var(--ff-body);transition:all .14s;width:100%;text-align:left}
+.qa:hover{background:var(--b1);color:var(--t2)}
+.qa-ic{width:14px;height:14px;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.qa-ic svg{width:9px;height:9px}
+
+/* ═══════════════ MAIN ═══════════════ */
+.main{display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* ─── TOPBAR ─── */
+.topbar{height:48px;background:var(--bg2);border-bottom:1px solid var(--b1);padding:0 18px;display:flex;align-items:center;gap:14px;flex-shrink:0;z-index:5}
+.tb-left{font-family:var(--ff-head);font-size:12px;font-weight:600;color:var(--t2);letter-spacing:.04em;margin-right:auto}
+.tb-sol{font-family:var(--ff-data);font-size:11.5px;color:var(--t2)}
+.tb-sep{color:var(--t4);font-size:12px}
+.tb-date{font-family:var(--ff-data);font-size:11.5px;color:var(--t2)}
+.tb-time{font-family:var(--ff-data);font-size:12px;color:var(--t1);font-weight:500;letter-spacing:.04em}
+.tb-div{width:1px;height:20px;background:var(--b2)}
+.tb-btn{width:30px;height:30px;border-radius:7px;background:var(--b1);border:1px solid var(--b1);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:all .14s}
+.tb-btn:hover{background:var(--b2);border-color:var(--b2)}
+.tb-btn svg{width:14px;height:14px;fill:var(--t2)}
+.notif-bd{position:absolute;top:3px;right:2px;width:8px;height:8px;border-radius:50%;background:var(--cr);border:1.5px solid var(--bg2);font-size:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-family:var(--ff-data)}
+.tb-profile{display:flex;align-items:center;gap:7px;padding:5px 9px;border-radius:7px;background:var(--b1);border:1px solid var(--b1);cursor:pointer;transition:all .14s}
+.tb-profile:hover{background:var(--b2)}
+.tb-ava{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--pr),var(--cr));display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:700;color:#fff;font-family:var(--ff-head)}
+.tb-uname{font-size:11.5px;font-weight:500;color:var(--t1);font-family:var(--ff-body)}
+.tb-caret{width:10px;height:10px;fill:var(--t3)}
+
+/* ─── MAIN SECTION TABS ─── */
+.maintabs{height:36px;background:var(--bg3);border-bottom:1px solid var(--b1);padding:0 18px;display:flex;align-items:stretch;overflow-x:auto;flex-shrink:0}
+.maintabs::-webkit-scrollbar{height:0}
+.mtab{display:flex;align-items:center;gap:5px;padding:0 12px;font-size:11px;font-weight:600;color:var(--t3);cursor:pointer;border:none;background:transparent;border-bottom:2px solid transparent;white-space:nowrap;transition:all .14s;font-family:var(--ff-head);letter-spacing:.04em;flex-shrink:0}
+.mtab:hover{color:var(--t2)}
+.mtab.on{color:var(--t1);border-bottom-color:var(--pr)}
+.mtab-bd{font-size:7.5px;padding:1px 4px;border-radius:3px;font-family:var(--ff-data);font-weight:700}
+.mtab-bd.cr{background:var(--cr-dim);color:var(--cr)}
+.mtab-bd.wa{background:var(--wa-dim);color:var(--wa)}
+
+/* ─── SUB TABS ─── */
+.subtabs{height:29px;background:var(--s3);border-bottom:1px solid var(--b1);padding:0 18px;display:flex;align-items:stretch;overflow-x:auto;flex-shrink:0}
+.subtabs::-webkit-scrollbar{height:0}
+.stab{display:flex;align-items:center;padding:0 9px;font-size:10px;font-weight:600;color:var(--t3);cursor:pointer;border:none;background:transparent;border-bottom:2px solid transparent;white-space:nowrap;transition:all .14s;font-family:var(--ff-head);letter-spacing:.03em;flex-shrink:0}
+.stab:hover{color:var(--t2)}
+.stab.on{color:var(--t2);border-bottom-color:var(--b3)}
+
+/* ─── SCROLL AREA ─── */
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 18px 18px}
+
+/* ═══════════════ CARDS ═══════════════ */
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden}
+.card-cr{border-color:var(--bcr)}
+.ch{padding:10px 13px 9px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:8px}
+.ch-ic{width:18px;height:18px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ch-ic svg{width:11px;height:11px}
+.ch-t{font-family:var(--ff-head);font-size:12.5px;font-weight:700;color:var(--t1);letter-spacing:.03em}
+.ch-sub{font-size:9.5px;color:var(--t3);margin-top:1px}
+.ch-bd{font-size:8.5px;font-weight:700;padding:2px 6px;border-radius:5px;font-family:var(--ff-data);flex-shrink:0;margin-left:auto}
+.ch-bd.cr{background:var(--cr-dim);color:var(--cr);animation:bdpulse 2s ease-in-out infinite}
+.ch-bd.wa{background:var(--wa-dim);color:var(--wa)}
+.ch-bd.ok{background:var(--ok-dim);color:var(--ok)}
+@keyframes bdpulse{0%,100%{box-shadow:none}50%{box-shadow:0 0 8px var(--cr-glow)}}
+
+/* ─── VIZ TOGGLE ─── */
+.vt{display:flex;align-items:center;background:rgba(0,0,0,.45);border:1px solid var(--b1);border-radius:6px;padding:2px;gap:1px;flex-shrink:0}
+.vt-b{display:flex;align-items:center;gap:3px;padding:3px 8px;border-radius:4px;border:none;background:transparent;color:var(--t3);font-size:9.5px;font-weight:600;cursor:pointer;transition:all .14s;font-family:var(--ff-head);letter-spacing:.04em;white-space:nowrap}
+.vt-b svg{width:9px;height:9px}
+.vt-b:hover{color:var(--t2)}
+.vt-b.on{background:var(--s2);color:var(--t1)}
+
+/* ─── BUTTONS ─── */
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;border:none;cursor:pointer;transition:all .18s;font-family:var(--ff-head);font-weight:700;letter-spacing:.06em}
+.btn:active{transform:scale(.97)}
+.btn-cr{background:var(--cr);color:#fff;border-radius:7px;padding:9px 14px;font-size:12px;box-shadow:0 0 18px var(--cr-glow)}
+.btn-cr:hover{background:#FF2D20;box-shadow:0 0 28px var(--cr-glow);transform:scale(1.02)}
+.btn-ghost{background:rgba(255,255,255,.04);color:var(--t2);border:1px solid var(--b2);border-radius:7px;padding:9px 14px;font-size:12px}
+.btn-ghost:hover{background:rgba(255,255,255,.08);color:var(--t1);border-color:var(--b3)}
+.btn-wa{background:rgba(255,149,0,.14);color:var(--wa);border:1px solid rgba(255,149,0,.22);border-radius:6px;padding:8px;font-size:11px}
+.btn-wa:hover{background:rgba(255,149,0,.24)}
+.btn-in{background:rgba(10,132,255,.12);color:var(--in);border:1px solid rgba(10,132,255,.22);border-radius:6px;padding:8px;font-size:11px}
+.btn-in:hover{background:rgba(10,132,255,.22)}
+.btn-sm{padding:4px 9px;border-radius:5px;font-size:9.5px;border:1px solid;cursor:pointer;font-family:var(--ff-head);font-weight:700;letter-spacing:.04em;transition:all .14s}
+.btn-sm.cr{background:var(--cr-dim);color:var(--cr);border-color:rgba(255,59,48,.3)}
+.btn-sm.cr:hover{background:rgba(255,59,48,.25)}
+.btn-sm.wa{background:var(--wa-dim);color:var(--wa);border-color:rgba(255,149,0,.25)}
+.btn-sm.in{background:var(--in-dim);color:var(--in);border-color:rgba(10,132,255,.25)}
+.btn-sm.gh{background:transparent;color:var(--t3);border-color:var(--b2)}
+.btn-sm.gh:hover{color:var(--t2);border-color:var(--b3)}
+
+/* ═══════════════ HERO SECTION ═══════════════ */
+.hero-row{display:grid;grid-template-columns:1fr 300px;gap:11px;margin-bottom:11px}
+
+.hero-alert{
+  background:var(--s1);border:1px solid var(--bcr);border-radius:var(--r);
+  overflow:hidden;position:relative;
+}
+.hero-alert::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,59,48,.06) 0%,transparent 55%);
+}
+/* Pulsing scanline */
+.hero-alert::before{
+  content:'';position:absolute;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,59,48,.4),transparent);
+  animation:scan 3s linear infinite;z-index:1;pointer-events:none;
+}
+@keyframes scan{from{top:0}to{top:100%}}
+
+.ha-hd{padding:10px 14px 0;display:flex;align-items:center;gap:8px}
+.ha-tri{width:16px;height:16px;background:var(--cr);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 10px var(--cr-glow);animation:trpulse 1.4s ease-in-out infinite}
+@keyframes trpulse{0%,100%{box-shadow:0 0 6px var(--cr-glow)}50%{box-shadow:0 0 20px var(--cr-glow)}}
+.ha-tri svg{width:9px;height:9px;fill:#fff}
+.ha-title{font-family:var(--ff-head);font-size:18px;font-weight:800;letter-spacing:.04em}
+.ha-title .cr{color:var(--cr)}
+.ha-title .wh{color:var(--t1)}
+
+.ha-body{display:grid;grid-template-columns:auto 1fr 1fr 1fr;padding:8px 14px 13px;gap:0;align-items:stretch}
+.ha-countdown{padding-right:18px;border-right:1px solid var(--b2)}
+.ha-cd-lbl{font-size:9px;color:var(--t3);font-family:var(--ff-head);letter-spacing:.06em;margin-bottom:5px;line-height:1.4}
+.ha-timer{font-family:var(--ff-data);font-size:54px;font-weight:500;color:var(--cr);line-height:1;letter-spacing:-2px;text-shadow:0 0 30px rgba(255,59,48,.5);animation:tflash 1s ease-in-out infinite}
+@keyframes tflash{0%,100%{text-shadow:0 0 20px rgba(255,59,48,.4)}50%{text-shadow:0 0 50px rgba(255,59,48,.85)}}
+.ha-tlbls{display:flex;gap:0;margin-top:3px}
+.ha-tlbl{font-size:8.5px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;font-family:var(--ff-head);flex:1}
+
+.ha-metric{padding:0 14px;border-right:1px solid var(--b2);display:flex;flex-direction:column;justify-content:center}
+.ha-metric:last-child{border-right:none}
+.ha-ml{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;font-family:var(--ff-head);margin-bottom:5px}
+.ha-mv{font-family:var(--ff-data);font-size:36px;font-weight:500;color:var(--t1);line-height:1}
+.ha-mu{font-size:14px;color:var(--t2)}
+.ha-trend-row{display:flex;align-items:center;gap:6px;margin-top:4px}
+.ha-trend-val{font-size:11px;color:var(--cr);font-family:var(--ff-data)}
+.ha-ms{font-family:var(--ff-head);font-size:16px;font-weight:700;color:var(--cr);letter-spacing:.02em;margin-bottom:3px}
+.ha-msub{font-size:9px;color:var(--cr);opacity:.7}
+
+/* Mini O2 metric in last column */
+.ha-bars{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.ha-bar-row{display:flex;flex-direction:column;gap:2px}
+.ha-bar-lbl{display:flex;justify-content:space-between;font-size:9px;color:var(--t3)}
+.ha-bar-bg{height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden}
+.ha-bar-fill{height:100%;border-radius:2px;transition:width 1s ease}
+
+/* Recommended Action */
+.rec-card{background:var(--s1);border:1px solid var(--b2);border-radius:var(--r);display:flex;flex-direction:column}
+.rc-hd{padding:10px 13px 9px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between}
+.rc-hd-l{display:flex;align-items:center;gap:6px}
+.rc-hd-ic{width:14px;height:14px;background:var(--cr-dim);border:1px solid var(--bcr);border-radius:3px;display:flex;align-items:center;justify-content:center}
+.rc-hd-ic svg{width:8px;height:8px;fill:var(--cr)}
+.rc-hd-t{font-family:var(--ff-head);font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.1em}
+.rc-pri{font-family:var(--ff-data);font-size:9px;font-weight:500;color:var(--pr);letter-spacing:.05em}
+.rc-body{padding:12px 13px;flex:1;display:flex;flex-direction:column}
+.rc-t{font-family:var(--ff-head);font-size:16px;font-weight:700;color:var(--t1);line-height:1.25;margin-bottom:3px;letter-spacing:.02em}
+.rc-sub{font-size:10px;color:var(--t3);margin-bottom:12px}
+.rc-ctas{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+
+/* ═══════════════ TAKE ACTION ═══════════════ */
+.ta-hd{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.ta-title{font-family:var(--ff-head);font-size:15px;font-weight:800;color:var(--t1);letter-spacing:.04em}
+.ta-sub{font-size:10.5px;color:var(--t3)}
+.ta-extra{margin-left:auto;display:flex;gap:5px}
+
+.action-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 276px;gap:9px;margin-bottom:11px}
+
+.ac{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;cursor:pointer;position:relative;transition:all .18s}
+.ac:hover{border-color:var(--b3);transform:translateY(-1px);box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.ac.sel{border-color:var(--bcr);background:rgba(255,59,48,.035);box-shadow:inset 0 0 0 1px rgba(255,59,48,.1)}
+.ac-num{position:absolute;top:9px;right:9px;width:17px;height:17px;border-radius:50%;background:rgba(255,255,255,.07);color:var(--t3);font-size:8.5px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:var(--ff-data)}
+.ac.sel .ac-num{background:var(--cr);color:#fff}
+.ac-ic{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;margin-bottom:9px;flex-shrink:0}
+.ac-ic svg{width:16px;height:16px}
+.ac-t{font-family:var(--ff-head);font-size:13px;font-weight:700;color:var(--t1);margin-bottom:1px;letter-spacing:.02em}
+.ac-sub{font-size:9.5px;color:var(--t3);margin-bottom:8px}
+.ac-result{font-family:var(--ff-head);font-size:12px;font-weight:700;margin-bottom:3px}
+.ac-result.ok{color:var(--ok)}.ac-result.wa{color:var(--wa)}
+.ac-meta{display:flex;align-items:center;gap:5px;margin-bottom:8px}
+.ac-meta-lbl{font-size:9px;color:var(--t3)}.ac-meta-val{font-size:9px;color:var(--t2);font-weight:500}
+.ac-imp{display:flex;align-items:center;gap:5px;margin-bottom:10px}
+.ac-imp-l{font-size:8.5px;color:var(--t3);font-family:var(--ff-head);text-transform:uppercase;letter-spacing:.07em}
+.pill{font-size:8.5px;font-weight:700;padding:2px 6px;border-radius:3px;display:flex;align-items:center;gap:3px;font-family:var(--ff-head)}
+.pill.high{background:var(--ok-dim);color:var(--ok)}.pill.med{background:var(--wa-dim);color:var(--wa)}.pill.low{background:var(--in-dim);color:var(--in)}
+.ac-sp{flex:1}
+
+/* Action buttons */
+.btn-activate{width:100%;background:var(--cr);color:#fff;border:none;padding:8px;border-radius:6px;font-family:var(--ff-head);font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.08em;transition:all .18s;box-shadow:0 0 12px var(--cr-glow)}
+.btn-activate:hover{background:#FF2D20;box-shadow:0 0 22px var(--cr-glow);transform:scale(1.02)}
+.btn-apply{width:100%;background:rgba(255,149,0,.14);color:var(--wa);border:1px solid rgba(255,149,0,.24);padding:8px;border-radius:6px;font-family:var(--ff-head);font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.08em;transition:all .18s}
+.btn-apply:hover{background:rgba(255,149,0,.25);border-color:rgba(255,149,0,.4)}
+.btn-request{width:100%;background:rgba(10,132,255,.1);color:var(--in);border:1px solid rgba(10,132,255,.22);padding:8px;border-radius:6px;font-family:var(--ff-head);font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.08em;transition:all .18s}
+.btn-request:hover{background:rgba(10,132,255,.2)}
+
+/* AI Outcome */
+.aio{background:var(--s1);border:1px solid var(--b2);border-radius:var(--r);padding:12px;display:flex;flex-direction:column}
+.aio-t{font-family:var(--ff-head);font-size:12px;font-weight:700;color:var(--t1);margin-bottom:2px;letter-spacing:.04em}
+.aio-sub{font-size:9.5px;color:var(--t3);margin-bottom:10px}
+.aio-rows{flex:1;display:flex;flex-direction:column;gap:9px}
+.aio-r{display:flex;flex-direction:column;gap:3px}
+.aio-rt{display:flex;justify-content:space-between;align-items:center}
+.aio-rl{font-size:9.5px;color:var(--t2);font-family:var(--ff-head)}
+.aio-rv{font-family:var(--ff-data);font-size:12px;font-weight:500}
+.aio-rsub{font-size:8.5px;color:var(--t3)}
+.aio-bg{height:3.5px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.aio-fill{height:100%;border-radius:2px;transition:width 1s ease}
+.aio-conf{margin-top:9px;padding-top:9px;border-top:1px solid var(--b1)}
+.aio-conf-lbl{font-size:8.5px;color:var(--t3);font-family:var(--ff-head);text-transform:uppercase;letter-spacing:.09em;margin-bottom:5px}
+.aio-conf-row{display:flex;align-items:center;gap:7px}
+.aio-cf-bg{flex:1;height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.aio-cf-fill{height:100%;background:linear-gradient(90deg,var(--ok),rgba(50,215,75,.4));border-radius:2px;transition:width 1s}
+.aio-cf-val{font-family:var(--ff-data);font-size:11px;font-weight:500;color:var(--ok);flex-shrink:0}
+.aio-btns{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
+.aio-btn{background:rgba(255,255,255,.03);border:1px solid var(--b1);color:var(--t3);padding:5px;border-radius:5px;font-size:9px;font-family:var(--ff-head);font-weight:700;cursor:pointer;letter-spacing:.04em;transition:all .14s}
+.aio-btn:hover{color:var(--t2);border-color:var(--b2)}
+
+/* ═══════════════ LOWER 3-COL ═══════════════ */
+.lower{display:grid;grid-template-columns:268px 1fr 308px;gap:11px;margin-bottom:11px}
+
+/* Systems */
+.sys-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;border:1px solid var(--b1);background:var(--s2);margin-bottom:6px;cursor:pointer;transition:all .14s}
+.sys-item:last-child{margin-bottom:0}
+.sys-item:hover{border-color:var(--b2)}
+.sys-item.cr-sys{border-color:rgba(255,59,48,.2)}
+.sys-item.wa-sys{border-color:rgba(255,149,0,.15)}
+.sys-ic{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sys-ic svg{width:14px;height:14px}
+.sys-info{flex:1;min-width:0}
+.sys-name{font-family:var(--ff-head);font-size:12px;font-weight:600;color:var(--t1)}
+.sys-loc{font-size:9.5px;color:var(--t3);margin-top:1px}
+.sys-right{text-align:right;flex-shrink:0}
+.sys-status{font-family:var(--ff-head);font-size:10px;font-weight:700;letter-spacing:.05em}
+.sys-status.cr{color:var(--cr)}.sys-status.wa{color:var(--wa)}.sys-status.ok{color:var(--ok)}
+.sys-hint{font-size:9px;color:var(--t3);margin-top:1px}
+.view-all{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;margin-top:7px;border:1px solid var(--b1);border-radius:6px;font-size:11px;color:var(--t2);cursor:pointer;background:var(--b1);transition:all .14s;font-family:var(--ff-head);font-weight:600;letter-spacing:.03em}
+.view-all:hover{background:var(--b2);color:var(--t1)}
+
+/* Systems grid view */
+.sys-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sg-cell{background:var(--s2);border:1px solid var(--b1);border-radius:7px;padding:9px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:all .14s;text-align:center}
+.sg-cell:hover{border-color:var(--b2)}
+.sg-cell.cr{border-color:rgba(255,59,48,.2);background:rgba(255,59,48,.03)}
+.sg-cell.wa{border-color:rgba(255,149,0,.15)}
+.sg-cell svg{width:15px;height:15px}
+.sg-name{font-size:9px;font-weight:700;font-family:var(--ff-head);color:var(--t2)}
+.sg-val{font-family:var(--ff-data);font-size:13px;font-weight:500}
+.sg-lbl{font-size:8px;letter-spacing:.06em;text-transform:uppercase;font-family:var(--ff-head)}
+
+/* Chart area */
+.chart-tabs{display:flex;gap:2px;margin-bottom:9px;background:rgba(0,0,0,.35);border-radius:7px;padding:3px;align-self:start}
+.ct{padding:5px 11px;border-radius:5px;font-size:10.5px;font-weight:700;cursor:pointer;border:none;background:transparent;color:var(--t3);font-family:var(--ff-head);letter-spacing:.05em;transition:all .14s}
+.ct.on{background:var(--pr);color:#fff;box-shadow:0 0 10px var(--pr-glow)}
+.ct:hover:not(.on){color:var(--t2)}
+
+/* Colony table */
+.ctbl{width:100%;border-collapse:collapse}
+.ctbl th{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--t3);padding:5px 8px;border-bottom:1px solid var(--b1);font-family:var(--ff-head);text-align:left}
+.ctbl td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.025);vertical-align:middle}
+.ctbl tr:last-child td{border-bottom:none}
+.ctbl tr:hover td{background:rgba(255,255,255,.015)}
+.obar-bg{width:48px;height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:5px}
+.obar-fill{height:100%;border-radius:3px}
+.oval{font-family:var(--ff-data);font-size:10.5px;font-weight:500;vertical-align:middle}
+.hstat{font-family:var(--ff-head);font-size:9px;font-weight:700;letter-spacing:.05em}
+.hstat.cr{color:var(--cr)}.hstat.wa{color:var(--wa)}.hstat.ok{color:var(--ok)}
+.hbtn{font-size:8.5px;font-weight:700;padding:3px 7px;border-radius:4px;border:none;cursor:pointer;font-family:var(--ff-head);letter-spacing:.04em;transition:all .14s}
+.hbtn.cr{background:var(--cr-dim);color:var(--cr);border:1px solid rgba(255,59,48,.28)}
+.hbtn.cr:hover{background:rgba(255,59,48,.24)}
+.hbtn.wa{background:var(--wa-dim);color:var(--wa);border:1px solid rgba(255,149,0,.22)}
+.hbtn.none{background:transparent;color:var(--t3);border:1px solid var(--b1)}
+
+/* Colony gauges view */
+.cg-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.cg-cell{background:var(--s2);border:1px solid var(--b1);border-radius:7px;padding:8px 5px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.cg-cell.cr{border-color:rgba(255,59,48,.2);background:rgba(255,59,48,.025)}
+.cg-name{font-size:8.5px;font-weight:700;font-family:var(--ff-head);color:var(--t2);text-align:center;letter-spacing:.02em}
+.cg-val{font-family:var(--ff-data);font-size:10px;font-weight:500}
+
+/* ═══════════════ BOTTOM 4-COL ═══════════════ */
+.bottom{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:11px}
+
+/* AI assistant */
+.ai-msg-wrap{background:var(--s2);border:1px solid var(--b1);border-radius:7px;padding:9px;display:flex;gap:7px;margin-bottom:8px}
+.ai-ava{width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(255,106,0,.35);background:radial-gradient(circle at 40% 35%,#FF8C00,#FF2D20);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 8px var(--pr-glow)}
+.ai-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:aipulse 2.2s ease-in-out infinite}
+@keyframes aipulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.7);opacity:.5}}
+.ai-msg-txt{font-size:10.5px;color:var(--t2);line-height:1.55}
+.ai-msg-txt strong{color:var(--t1)}
+.ai-note{font-size:8.5px;color:var(--t3);font-family:var(--ff-data);margin-top:4px}
+.ai-btns{display:flex;flex-direction:column;gap:5px}
+.ai-main-btn{width:100%;background:transparent;border:1px solid rgba(255,106,0,.28);color:var(--pr);padding:7px;border-radius:6px;font-family:var(--ff-head);font-size:10.5px;font-weight:700;cursor:pointer;letter-spacing:.05em;transition:all .14s}
+.ai-main-btn:hover{background:rgba(255,106,0,.08)}
+.ai-row{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+
+/* Mission priority */
+.mp-text{font-size:10.5px;color:var(--t2);line-height:1.55;margin-bottom:9px}
+.mp-list{display:flex;flex-direction:column;gap:4px;margin-bottom:9px}
+.mp-row{display:flex;align-items:center;justify-content:space-between;font-size:9.5px}
+.mp-rlbl{color:var(--t3);font-family:var(--ff-head)}
+.mp-rval{font-family:var(--ff-data);font-size:9px;font-weight:500}
+.mp-rval.cr{color:var(--cr)}.mp-rval.wa{color:var(--wa)}.mp-rval.ok{color:var(--ok)}
+.btn-miss-cr{width:100%;background:var(--cr);color:#fff;border:none;padding:8px;border-radius:6px;font-family:var(--ff-head);font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.08em;transition:all .18s;box-shadow:0 0 12px rgba(255,59,48,.25)}
+.btn-miss-cr:hover{background:#FF2D20;box-shadow:0 0 22px var(--cr-glow)}
+
+/* Crew notif */
+.crew-notif{display:flex;gap:8px;margin-bottom:8px}
+.crew-notif-ic{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--in),#0060CC);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.crew-notif-ic svg{width:12px;height:12px;fill:#fff}
+.crew-ntxt{font-size:10.5px;color:var(--t2);line-height:1.55}
+.crew-ntxt strong{color:var(--t1)}
+
+/* Recent actions */
+.rec-item{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.rec-item:last-child{border-bottom:none}
+.rec-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.rec-body{flex:1}
+.rec-txt{font-size:10.5px;color:var(--t2);line-height:1.4}
+.rec-time{font-size:8.5px;color:var(--t3);font-family:var(--ff-data);margin-top:1px}
+.rec-arr{color:var(--t3);font-size:11px;cursor:pointer;flex-shrink:0;transition:color .14s;margin-top:2px}
+.rec-arr:hover{color:var(--t2)}
+
+/* ═══ ANIMATIONS ═══ */
+@keyframes crpulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 12px 1px var(--cr-glow)}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="sb-mark">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 4c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm4 10H8v-1c0-2.67 5.33-4 8-4V9l4 4-4 4v-3c-1.82 0-3.56.5-4.84 1.35H16v1z"/></svg>
+    </div>
+    <div>
+      <div class="sb-name">MARS <em>COLONY</em></div>
+      <div class="sb-sub">Management System</div>
+    </div>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="ni on" data-sec="dashboard" onclick="nav(this)">
+      <svg class="ni-ic" viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/></svg>
+      <span class="ni-lbl">Dashboard</span>
+    </div>
+    <div class="ni" data-sec="alerts" onclick="nav(this)">
+      <svg class="ni-ic" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>
+      <span class="ni-lbl">Alerts &amp; Actions</span>
+      <span class="ni-bd cr">4</span>
+    </div>
+    <div class="ni" data-sec="oxygen" onclick="nav(this)">
+      <svg class="ni-ic" viewBox="0 0 20 20" fill="currentColor"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="10" y="13.5" text-anchor="middle" font-size="7" fill="currentColor" font-weight="700">O₂</text></svg>
+      <span class="ni-lbl">Oxygen System</span>
+      <span class="ni-bd cr">!</span>
+    </div>
+    <div class="ni" data-sec="crew" onclick="nav(this)">
+      <svg class="ni-ic" viewBox="0 0 20 20" fill="currentColor"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
+      <span class="ni-lbl">Crew Health</span>
+      <span class="ni-bd cr">1</span>
+    </div>
+    <div class="ni" data-sec="resources" onclick="nav(this)">
+      <svg class="ni-ic" viewBox="0 0 20 20" fill="currentColor"><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3z"/></svg>
+      <span class="ni-lbl">Resources</span>
+      <span class="ni-bd wa">!</span>
+    </div>
+    <div class="ni" data-sec="systems" onclick="nav(this)">
+      <svg class="ni-ic" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
+      <span class="ni-lbl">Systems</span>
+      <span class="ni-bd wa">2</span>
+    </div>
+    <div class="ni" data-sec="predictions" onclick="nav(this)">
+      <svg class="ni-ic" viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+      <span class="ni-lbl">Predictions (AI)</span>
+    </div>
+    <div class="ni" data-sec="logs" onclick="nav(this)">
+      <svg class="ni-ic" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6z" clip-rule="evenodd"/></svg>
+      <span class="ni-lbl">Logs &amp; History</span>
+    </div>
+    <div class="ni" data-sec="settings" onclick="nav(this)">
+      <svg class="ni-ic" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
+      <span class="ni-lbl">Settings</span>
+    </div>
+  </nav>
+
+  <div class="sb-sec">Colony Status</div>
+  <div class="cs-box">
+    <div class="cs-lbl">Current Status</div>
+    <div class="cs-row"><div class="cs-dot"></div><div class="cs-val">OPERATIONAL</div></div>
+    <div class="cs-note">All critical systems active</div>
+  </div>
+
+  <div class="sb-sec">Quick Actions</div>
+  <div class="qa-wrap">
+    <button class="qa" onclick="execAction()">
+      <div class="qa-ic" style="background:rgba(255,59,48,.15)"><svg fill="#FF3B30" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg></div>
+      Emergency Protocol
+    </button>
+    <button class="qa">
+      <div class="qa-ic" style="background:rgba(10,132,255,.12)"><svg fill="#0A84FF" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg></div>
+      Message All Crew
+    </button>
+    <button class="qa">
+      <div class="qa-ic" style="background:rgba(191,90,242,.12)"><svg fill="#BF5AF2" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg></div>
+      System Diagnostics
+    </button>
+    <button class="qa">
+      <div class="qa-ic" style="background:rgba(255,106,0,.12)"><svg fill="#FF6A00" viewBox="0 0 20 20"><path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z"/><path d="M15 7v2a4 4 0 01-4 4H9.828l-1.766 1.767c.28.149.599.233.938.233h2l3 3v-3h2a2 2 0 002-2V9a2 2 0 00-2-2h-1z"/></svg></div>
+      AI Assistant
+    </button>
+  </div>
+</aside>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="tb-left">Colony Operator — Mission Control</div>
+    <span class="tb-sol">SOL 847</span>
+    <span class="tb-sep">|</span>
+    <span class="tb-date">MAR 15, 2085</span>
+    <span class="tb-sep">|</span>
+    <span class="tb-time" id="clk">07:35 UTC</span>
+    <div class="tb-div"></div>
+    <div class="tb-btn">
+      <svg viewBox="0 0 20 20"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>
+      <div class="notif-bd">3</div>
+    </div>
+    <div class="tb-btn">
+      <svg viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+    </div>
+    <div class="tb-profile">
+      <div class="tb-ava">KO</div>
+      <span class="tb-uname">Operator</span>
+      <svg class="tb-caret" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+    </div>
+  </header>
+
+  <!-- MAIN SECTION TABS (IA 01–09) -->
+  <div class="maintabs" id="mtabs">
+    <button class="mtab on" data-sec="dashboard" onclick="nav2(this)">Dashboard</button>
+    <button class="mtab" data-sec="alerts" onclick="nav2(this)">Alerts &amp; Actions <span class="mtab-bd cr">4</span></button>
+    <button class="mtab" data-sec="oxygen" onclick="nav2(this)">Oxygen System <span class="mtab-bd cr">!</span></button>
+    <button class="mtab" data-sec="crew" onclick="nav2(this)">Crew Health <span class="mtab-bd cr">1</span></button>
+    <button class="mtab" data-sec="resources" onclick="nav2(this)">Resources <span class="mtab-bd wa">!</span></button>
+    <button class="mtab" data-sec="systems" onclick="nav2(this)">Systems <span class="mtab-bd wa">2</span></button>
+    <button class="mtab" data-sec="predictions" onclick="nav2(this)">Predictions (AI)</button>
+    <button class="mtab" data-sec="logs" onclick="nav2(this)">Logs &amp; History</button>
+    <button class="mtab" data-sec="settings" onclick="nav2(this)">Settings</button>
+  </div>
+
+  <!-- SUB TABS -->
+  <div class="subtabs" id="stabs"><!-- built by JS --></div>
+
+  <!-- SCROLLABLE CONTENT -->
+  <div class="scroll">
+
+    <!-- ══ HERO ROW ══ -->
+    <div class="hero-row">
+
+      <!-- Left: Critical alert + metrics -->
+      <div class="hero-alert" id="hero-card">
+        <div class="ha-hd">
+          <div class="ha-tri"><svg viewBox="0 0 10 10"><path d="M5 1L9 9H1z"/></svg></div>
+          <div class="ha-title"><span class="cr">CRITICAL: </span><span class="wh">OXYGEN LEVEL DROPPING</span></div>
+          <!-- Viz toggle for hero metrics -->
+          <div class="vt" style="margin-left:auto">
+            <button class="vt-b on" onclick="setViz('hero','split',this)">Split</button>
+            <button class="vt-b" onclick="setViz('hero','chart',this)">Chart</button>
+            <button class="vt-b" onclick="setViz('hero','bars',this)">Bars</button>
+          </div>
+        </div>
+
+        <!-- SPLIT VIEW (default) -->
+        <div data-pnl="hero" data-mode="split">
+          <div class="ha-body">
+            <div class="ha-countdown">
+              <div class="ha-cd-lbl">Habitat C oxygen will reach<br>unsafe levels in:</div>
+              <div class="ha-timer" id="timer">22:14</div>
+              <div class="ha-tlbls"><span class="ha-tlbl">MIN</span><span class="ha-tlbl" style="margin-left:18px">SEC</span></div>
+            </div>
+            <div class="ha-metric">
+              <div class="ha-ml">Current Oxygen</div>
+              <div><span class="ha-mv" id="hero-o2">78</span><span class="ha-mu">%</span></div>
+              <div class="ha-trend-row">
+                <svg width="50" height="22" viewBox="0 0 50 22">
+                  <polyline points="0,4 9,6 18,9 27,13 36,17 45,20 50,22" fill="none" stroke="var(--cr)" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span class="ha-trend-val">-6.2%/hr</span>
+              </div>
+            </div>
+            <div class="ha-metric">
+              <div class="ha-ml">Trend</div>
+              <div class="ha-ms">DETERIORATING</div>
+              <div class="ha-msub">Immediate action required</div>
+            </div>
+            <div class="ha-metric" style="border-right:none">
+              <div class="ha-ml">Status Overview</div>
+              <div class="ha-bars">
+                <div class="ha-bar-row">
+                  <div class="ha-bar-lbl"><span>O₂ Level</span><span style="font-family:var(--ff-data);color:var(--cr)">78%</span></div>
+                  <div class="ha-bar-bg"><div class="ha-bar-fill" style="width:78%;background:var(--cr)"></div></div>
+                </div>
+                <div class="ha-bar-row">
+                  <div class="ha-bar-lbl"><span>Safe Floor</span><span style="font-family:var(--ff-data);color:var(--t3)">85%</span></div>
+                  <div class="ha-bar-bg"><div class="ha-bar-fill" style="width:85%;background:rgba(255,255,255,.18)"></div></div>
+                </div>
+                <div class="ha-bar-row">
+                  <div class="ha-bar-lbl"><span>Production</span><span style="font-family:var(--ff-data);color:var(--cr)">31%</span></div>
+                  <div class="ha-bar-bg"><div class="ha-bar-fill" style="width:31%;background:var(--cr)"></div></div>
+                </div>
+                <div class="ha-bar-row">
+                  <div class="ha-bar-lbl"><span>Reserve</span><span style="font-family:var(--ff-data);color:var(--wa)">4.2h</span></div>
+                  <div class="ha-bar-bg"><div class="ha-bar-fill" style="width:42%;background:var(--wa)"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHART VIEW -->
+        <div data-pnl="hero" data-mode="chart" class="hidden" style="padding:10px 14px 12px">
+          <div style="margin-bottom:6px;font-size:9px;color:var(--t3);font-family:var(--ff-head);text-transform:uppercase;letter-spacing:.08em;display:flex;justify-content:space-between"><span>O₂ Trend — Last 3 hrs → Forecast</span><span style="color:var(--cr);font-family:var(--ff-data)">-6.2%/hr  NOW: 78%</span></div>
+          <svg width="100%" height="90" viewBox="0 0 560 90" preserveAspectRatio="none" style="border-radius:6px;background:var(--s2)">
+            <defs>
+              <linearGradient id="hG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF3B30" stop-opacity=".3"/><stop offset="100%" stop-color="#FF3B30" stop-opacity="0"/></linearGradient>
+            </defs>
+            <line x1="0" y1="22" x2="560" y2="22" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+            <line x1="0" y1="55" x2="560" y2="55" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+            <line x1="0" y1="30" x2="560" y2="30" stroke="rgba(255,149,0,.15)" stroke-width="1" stroke-dasharray="5 4"/>
+            <text x="5" y="28" font-size="7.5" fill="rgba(255,149,0,.45)" font-family="DM Mono,monospace">SAFE 85%</text>
+            <!-- Historical (solid red) -->
+            <path d="M0,14 L70,17 L140,22 L210,30 L280,40" fill="none" stroke="var(--cr)" stroke-width="2" stroke-linecap="round"/>
+            <!-- Forecast without action (dashed red) -->
+            <path d="M280,40 L350,52 L420,64 L490,76 L560,88" fill="url(#hG)" stroke="none"/>
+            <path d="M280,40 L350,52 L420,64 L490,76 L560,88" fill="none" stroke="var(--cr)" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <!-- Forecast with action (green) -->
+            <path d="M280,40 L330,34 L390,24 L450,18 L520,14 L560,13" fill="none" stroke="var(--ok)" stroke-width="1.8" stroke-dasharray="6 4" stroke-linecap="round"/>
+            <circle cx="280" cy="40" r="4" fill="var(--wa)" style="filter:drop-shadow(0 0 4px var(--wa))"/>
+            <text x="282" y="38" font-size="8" fill="rgba(255,149,0,.7)" font-family="DM Mono,monospace">NOW</text>
+            <text x="390" y="22" font-size="8" fill="rgba(50,215,75,.65)" font-family="Barlow Condensed,sans-serif" font-weight="600">W/ ACTION</text>
+            <text x="430" y="84" font-size="8" fill="rgba(255,59,48,.55)" font-family="Barlow Condensed,sans-serif">NO ACTION</text>
+            <text x="0" y="88" font-size="7.5" fill="rgba(255,255,255,.2)" font-family="DM Mono,monospace">-3h</text>
+            <text x="256" y="88" font-size="7.5" fill="rgba(255,255,255,.2)" font-family="DM Mono,monospace">Now</text>
+            <text x="520" y="88" font-size="7.5" fill="rgba(255,255,255,.2)" font-family="DM Mono,monospace">+3h</text>
+          </svg>
+          <div style="display:flex;gap:12px;margin-top:7px">
+            <div style="display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--t3)"><div style="width:14px;height:2px;background:var(--cr);border-radius:1px"></div>Historical / No Action</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--t3)"><div style="width:14px;height:2px;background:var(--ok);border-radius:1px"></div>Forecast With Action</div>
+            <div style="margin-left:auto;font-family:var(--ff-data);font-size:11px;color:var(--cr);font-weight:500">Timer: <span id="timer2">22:14</span></div>
+          </div>
+        </div>
+
+        <!-- BARS VIEW -->
+        <div data-pnl="hero" data-mode="bars" class="hidden" style="padding:10px 14px 12px">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+            <!-- O2 Sector Rings -->
+            <div style="background:var(--s2);border:1px solid var(--b1);border-radius:8px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:5px;border-color:var(--bcr)">
+              <div style="font-size:9px;font-weight:700;color:var(--cr);font-family:var(--ff-head);letter-spacing:.04em">HAB C — CRITICAL</div>
+              <svg width="70" height="70" viewBox="0 0 70 70">
+                <circle cx="35" cy="35" r="28" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="10"/>
+                <circle cx="35" cy="35" r="28" fill="none" stroke="var(--cr)" stroke-width="10" stroke-dasharray="108.6 67.0" stroke-dashoffset="-42.0" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgba(255,59,48,.7));animation:crpulse 1.5s infinite"/>
+                <text x="35" y="39" text-anchor="middle" fill="var(--cr)" font-size="13" font-weight="700" font-family="DM Mono,monospace">78%</text>
+              </svg>
+              <div style="font-size:8.5px;color:var(--cr);font-family:var(--ff-data)">↓ -6.2%/hr</div>
+            </div>
+            <div style="background:var(--s2);border:1px solid var(--b1);border-radius:8px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:5px">
+              <div style="font-size:9px;font-weight:700;color:var(--t2);font-family:var(--ff-head);letter-spacing:.04em">HAB A</div>
+              <svg width="70" height="70" viewBox="0 0 70 70">
+                <circle cx="35" cy="35" r="28" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="10"/>
+                <circle cx="35" cy="35" r="28" fill="none" stroke="var(--ok)" stroke-width="10" stroke-dasharray="128.4 47.2" stroke-dashoffset="-42.0" stroke-linecap="round" style="filter:drop-shadow(0 0 4px rgba(50,215,75,.4))"/>
+                <text x="35" y="39" text-anchor="middle" fill="var(--ok)" font-size="13" font-weight="700" font-family="DM Mono,monospace">93%</text>
+              </svg>
+              <div style="font-size:8.5px;color:var(--ok);font-family:var(--ff-data)">NOMINAL</div>
+            </div>
+            <div style="background:var(--s2);border:1px solid var(--b1);border-radius:8px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:5px">
+              <div style="font-size:9px;font-weight:700;color:var(--t2);font-family:var(--ff-head);letter-spacing:.04em">HAB B</div>
+              <svg width="70" height="70" viewBox="0 0 70 70">
+                <circle cx="35" cy="35" r="28" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="10"/>
+                <circle cx="35" cy="35" r="28" fill="none" stroke="var(--ok)" stroke-width="10" stroke-dasharray="122.5 53.1" stroke-dashoffset="-42.0" stroke-linecap="round" style="filter:drop-shadow(0 0 4px rgba(50,215,75,.35))"/>
+                <text x="35" y="39" text-anchor="middle" fill="var(--ok)" font-size="13" font-weight="700" font-family="DM Mono,monospace">89%</text>
+              </svg>
+              <div style="font-size:8.5px;color:var(--ok);font-family:var(--ff-data)">NOMINAL</div>
+            </div>
+            <div style="background:var(--s2);border:1px solid rgba(255,149,0,.18);border-radius:8px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:5px">
+              <div style="font-size:9px;font-weight:700;color:var(--wa);font-family:var(--ff-head);letter-spacing:.04em">HAB D — WATCH</div>
+              <svg width="70" height="70" viewBox="0 0 70 70">
+                <circle cx="35" cy="35" r="28" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="10"/>
+                <circle cx="35" cy="35" r="28" fill="none" stroke="var(--wa)" stroke-width="10" stroke-dasharray="118.0 57.6" stroke-dashoffset="-42.0" stroke-linecap="round"/>
+                <text x="35" y="39" text-anchor="middle" fill="var(--wa)" font-size="13" font-weight="700" font-family="DM Mono,monospace">86%</text>
+              </svg>
+              <div style="font-size:8.5px;color:var(--wa);font-family:var(--ff-data)">MONITOR</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Recommended Action -->
+      <div class="rec-card">
+        <div class="rc-hd">
+          <div class="rc-hd-l">
+            <div class="rc-hd-ic"><svg viewBox="0 0 10 10"><path d="M5 1L9 9H1z"/></svg></div>
+            <span class="rc-hd-t">Recommended Action</span>
+          </div>
+          <span class="rc-pri">AI PRIORITY: HIGH</span>
+        </div>
+        <div class="rc-body">
+          <div class="rc-t">Increase oxygen production<br>in Habitat C</div>
+          <div class="rc-sub">Will stabilize oxygen levels in 18–24 min</div>
+          <!-- AI Outcome mini -->
+          <div style="background:var(--s2);border:1px solid var(--b1);border-radius:7px;padding:9px;margin-bottom:11px">
+            <div class="aio-r" style="margin-bottom:7px">
+              <div class="aio-rt"><span class="aio-rl">Oxygen Level</span><span class="aio-rv" style="color:var(--ok)">96% <span style="font-size:8.5px;color:var(--t3)">(20 min)</span></span></div>
+              <div class="aio-bg"><div class="aio-fill" style="width:96%;background:var(--ok)"></div></div>
+            </div>
+            <div class="aio-r" style="margin-bottom:7px">
+              <div class="aio-rt"><span class="aio-rl">Time to Safe</span><span class="aio-rv" style="color:var(--ok)">+2.6 hrs <span style="font-size:8.5px;color:var(--t3)">(est.)</span></span></div>
+              <div class="aio-bg"><div class="aio-fill" style="width:65%;background:var(--ok)"></div></div>
+            </div>
+            <div class="aio-r" style="margin-bottom:7px">
+              <div class="aio-rt"><span class="aio-rl">Power Usage</span><span class="aio-rv" style="color:var(--wa)">+12% <span style="font-size:8.5px;color:var(--t3)">(temp)</span></span></div>
+              <div class="aio-bg"><div class="aio-fill" style="width:72%;background:var(--wa)"></div></div>
+            </div>
+            <div class="aio-r">
+              <div class="aio-rt"><span class="aio-rl">Risk Level</span><span class="aio-rv" style="color:var(--ok)">LOW <span style="font-size:8.5px;color:var(--t3)">(after action)</span></span></div>
+              <div class="aio-bg"><div class="aio-fill" style="width:18%;background:var(--ok)"></div></div>
+            </div>
+          </div>
+          <div class="rc-ctas">
+            <button class="btn btn-cr" id="exec-btn" onclick="execAction()">
+              <svg width="11" height="11" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
+              EXECUTE NOW
+            </button>
+            <button class="btn btn-ghost" onclick="simAction()">
+              <svg width="11" height="11" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>
+              SIMULATE OUTCOME
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TAKE ACTION ══ -->
+    <div>
+      <div class="ta-hd">
+        <div class="ta-title">TAKE ACTION</div>
+        <div class="ta-sub">Choose the best action to stabilize the situation</div>
+        <div class="ta-extra">
+          <button class="btn-sm gh">View All Actions</button>
+          <button class="btn-sm gh">Run What-if Sim</button>
+          <button class="btn-sm gh">Action History</button>
+        </div>
+      </div>
+
+      <div class="action-grid">
+        <!-- Action 1 — Recommended / selected -->
+        <div class="ac sel" onclick="pickAction(this,1)">
+          <div class="ac-num">1</div>
+          <div class="ac-ic" style="background:rgba(255,59,48,.14)"><svg viewBox="0 0 20 20" fill="var(--cr)"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg></div>
+          <div class="ac-t">Increase O₂ Production</div>
+          <div class="ac-sub">Activate backup electrolyser</div>
+          <div class="ac-result ok">+35% oxygen in 18–24 min</div>
+          <div class="ac-meta"><span class="ac-meta-lbl">Resource Cost:</span><span class="ac-meta-val">⚡ 12% Power</span></div>
+          <div class="ac-imp"><span class="ac-imp-l">Impact</span><span class="pill high">● High</span></div>
+          <div class="ac-sp"></div>
+          <button class="btn-activate" onclick="execAction()">ACTIVATE</button>
+        </div>
+
+        <!-- Action 2 -->
+        <div class="ac" onclick="pickAction(this,2)">
+          <div class="ac-num">2</div>
+          <div class="ac-ic" style="background:rgba(255,149,0,.1)"><svg viewBox="0 0 20 20" fill="var(--wa)"><path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/></svg></div>
+          <div class="ac-t">Reduce Power Load</div>
+          <div class="ac-sub">Reduce non-essential systems</div>
+          <div class="ac-result wa">+10% oxygen in 30–40 min</div>
+          <div class="ac-meta"><span class="ac-meta-lbl">Sectors:</span><span class="ac-meta-val">5, 7, 9</span></div>
+          <div class="ac-imp"><span class="ac-imp-l">Impact</span><span class="pill med">● Medium</span></div>
+          <div class="ac-sp"></div>
+          <button class="btn-apply" onclick="applyAct(this,'APPLY')">APPLY</button>
+        </div>
+
+        <!-- Action 3 -->
+        <div class="ac" onclick="pickAction(this,3)">
+          <div class="ac-num">3</div>
+          <div class="ac-ic" style="background:rgba(10,132,255,.1)"><svg viewBox="0 0 20 20" fill="var(--in)"><path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"/><path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clip-rule="evenodd"/></svg></div>
+          <div class="ac-t">Reroute Air Circulation</div>
+          <div class="ac-sub">Optimize airflow between habitats</div>
+          <div class="ac-result wa">+8% oxygen in 25–30 min</div>
+          <div class="ac-meta"><span class="ac-meta-lbl">Crew impact:</span><span class="ac-meta-val">Minimal</span></div>
+          <div class="ac-imp"><span class="ac-imp-l">Impact</span><span class="pill med">● Medium</span></div>
+          <div class="ac-sp"></div>
+          <button class="btn-apply" onclick="applyAct(this,'APPLY')">APPLY</button>
+        </div>
+
+        <!-- Action 4 -->
+        <div class="ac" onclick="pickAction(this,4)">
+          <div class="ac-num">4</div>
+          <div class="ac-ic" style="background:rgba(191,90,242,.1)"><svg viewBox="0 0 20 20" fill="var(--pu)"><path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/><path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z"/></svg></div>
+          <div class="ac-t">Request Supply Drop</div>
+          <div class="ac-sub">Request oxygen tanks from Earth</div>
+          <div class="ac-result ok">+100% oxygen (one-time)</div>
+          <div class="ac-meta"><span class="ac-meta-lbl">ETA:</span><span class="ac-meta-val">2.4 Earth Hours</span></div>
+          <div class="ac-imp"><span class="ac-imp-l">Impact</span><span class="pill low">● Long-term</span></div>
+          <div class="ac-sp"></div>
+          <button class="btn-request" onclick="applyAct(this,'REQUEST')">REQUEST</button>
+        </div>
+
+        <!-- AI Outcome Preview -->
+        <div class="aio">
+          <div class="aio-t">AI OUTCOME PREVIEW</div>
+          <div class="aio-sub">If you execute Action 1:</div>
+          <div class="aio-rows">
+            <div class="aio-r">
+              <div class="aio-rt"><span class="aio-rl">Oxygen Level</span><div><span class="aio-rv" id="aio-o2" style="color:var(--ok)">96%</span><span style="font-size:8.5px;color:var(--t3);margin-left:4px">(in 20 min)</span></div></div>
+              <div class="aio-bg"><div class="aio-fill" id="aio-o2b" style="width:96%;background:var(--ok)"></div></div>
+            </div>
+            <div class="aio-r">
+              <div class="aio-rt"><span class="aio-rl">Time to Safe</span><div><span class="aio-rv" id="aio-ttc" style="color:var(--ok)">+2.6 hrs</span><span style="font-size:8.5px;color:var(--t3);margin-left:4px">(est.)</span></div></div>
+              <div class="aio-bg"><div class="aio-fill" id="aio-ttcb" style="width:65%;background:var(--ok)"></div></div>
+            </div>
+            <div class="aio-r">
+              <div class="aio-rt"><span class="aio-rl">Power Usage</span><div><span class="aio-rv" id="aio-pw" style="color:var(--wa)">+12%</span><span style="font-size:8.5px;color:var(--t3);margin-left:4px">(temp)</span></div></div>
+              <div class="aio-bg"><div class="aio-fill" id="aio-pwb" style="width:72%;background:var(--wa)"></div></div>
+            </div>
+            <div class="aio-r">
+              <div class="aio-rt"><span class="aio-rl">Risk Level</span><span class="aio-rv" id="aio-risk" style="color:var(--ok)">LOW <span style="font-size:8.5px;color:var(--t3)">(after action)</span></span></div>
+              <div class="aio-bg"><div class="aio-fill" id="aio-riskb" style="width:18%;background:var(--ok)"></div></div>
+            </div>
+          </div>
+          <div class="aio-conf">
+            <div class="aio-conf-lbl">AI Confidence</div>
+            <div class="aio-conf-row">
+              <div class="aio-cf-bg"><div class="aio-cf-fill" id="aio-conf" style="width:94%"></div></div>
+              <span class="aio-cf-val" id="aio-conf-val">94%</span>
+            </div>
+          </div>
+          <div class="aio-btns">
+            <button class="aio-btn">3 Alternatives</button>
+            <button class="aio-btn">What-if Sim</button>
+            <button class="aio-btn">Defer 10 min</button>
+            <button class="aio-btn">Dismiss</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ LOWER 3-COL ══ -->
+    <div class="lower">
+
+      <!-- SYSTEMS REQUIRING ATTENTION -->
+      <div class="card">
+        <div class="ch">
+          <div class="ch-ic" style="background:rgba(255,59,48,.12)"><svg viewBox="0 0 20 20" fill="var(--cr)"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg></div>
+          <div><div class="ch-t">Systems Requiring Attention</div></div>
+          <div class="vt" style="margin-left:auto">
+            <button class="vt-b on" onclick="setViz('sys','list',this)">List</button>
+            <button class="vt-b" onclick="setViz('sys','grid',this)">Grid</button>
+            <button class="vt-b" onclick="setViz('sys','heat',this)">Heat</button>
+          </div>
+        </div>
+        <div style="padding:10px 11px">
+
+          <!-- LIST -->
+          <div data-pnl="sys" data-mode="list">
+            <div class="sys-item cr-sys">
+              <div class="sys-ic" style="background:rgba(255,59,48,.1)"><svg viewBox="0 0 20 20" fill="var(--cr)"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="10" y="13.5" text-anchor="middle" font-size="7" fill="currentColor" font-weight="700">O₂</text></svg></div>
+              <div class="sys-info"><div class="sys-name">Oxygen System</div><div class="sys-loc">Habitat C</div></div>
+              <div class="sys-right"><div class="sys-status cr">CRITICAL</div><div class="sys-hint">Take action</div></div>
+              <button class="btn-sm cr" onclick="execAction()" style="margin-left:6px">FIX NOW</button>
+            </div>
+            <div class="sys-item wa-sys">
+              <div class="sys-ic" style="background:rgba(255,149,0,.1)"><svg viewBox="0 0 20 20" fill="var(--wa)"><path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/></svg></div>
+              <div class="sys-info"><div class="sys-name">Power System</div><div class="sys-loc">Colony Wide</div></div>
+              <div class="sys-right"><div class="sys-status wa">WARNING</div><div class="sys-hint">Monitor</div></div>
+              <button class="btn-sm wa" style="margin-left:6px">MANAGE</button>
+            </div>
+            <div class="sys-item wa-sys">
+              <div class="sys-ic" style="background:rgba(10,132,255,.1)"><svg viewBox="0 0 20 20" fill="var(--in)"><path fill-rule="evenodd" d="M10 2a8 8 0 100 16A8 8 0 0010 2zm3.707 6.293a1 1 0 00-1.414-1.414L9 10.172 7.707 8.879a1 1 0 00-1.414 1.414L9 13l4.707-4.707z" clip-rule="evenodd"/></svg></div>
+              <div class="sys-info"><div class="sys-name">Water Recycling</div><div class="sys-loc">Habitat B</div></div>
+              <div class="sys-right"><div class="sys-status wa">WARNING</div><div class="sys-hint">Monitor</div></div>
+              <button class="btn-sm wa" style="margin-left:6px">MANAGE</button>
+            </div>
+            <div class="view-all"><span>View All Systems</span><span>→</span></div>
+          </div>
+
+          <!-- GRID -->
+          <div data-pnl="sys" data-mode="grid" class="hidden">
+            <div class="sys-grid">
+              <div class="sg-cell cr"><svg viewBox="0 0 20 20" fill="var(--cr)"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="10" y="13.5" text-anchor="middle" font-size="7" fill="currentColor" font-weight="700">O₂</text></svg><div class="sg-name" style="color:var(--cr)">O₂ Regen</div><div class="sg-val" style="color:var(--cr)">31%</div><div class="sg-lbl" style="color:var(--cr)">CRITICAL</div><button class="btn-sm cr" style="margin-top:4px;font-size:8px" onclick="execAction()">FIX</button></div>
+              <div class="sg-cell wa"><svg viewBox="0 0 20 20" fill="var(--wa)"><path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/></svg><div class="sg-name" style="color:var(--wa)">Power</div><div class="sg-val" style="color:var(--wa)">94%</div><div class="sg-lbl" style="color:var(--wa)">HIGH LOAD</div><button class="btn-sm wa" style="margin-top:4px;font-size:8px">MANAGE</button></div>
+              <div class="sg-cell wa"><svg viewBox="0 0 20 20" fill="var(--in)"><path d="M10 3.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 7v3l2 2"/></svg><div class="sg-name" style="color:var(--wa)">Water</div><div class="sg-val" style="color:var(--wa)">67%</div><div class="sg-lbl" style="color:var(--wa)">WARNING</div><button class="btn-sm wa" style="margin-top:4px;font-size:8px">MANAGE</button></div>
+              <div class="sg-cell"><svg viewBox="0 0 20 20" fill="var(--ok)"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5H3a1 1 0 01-1-1v-4z"/><path d="M6 6a1 1 0 011-1h2a1 1 0 011 1v10H6V6z"/><path d="M11 3a1 1 0 011-1h2a1 1 0 011 1v13h-4V3z"/></svg><div class="sg-name">Comms</div><div class="sg-val" style="color:var(--ok)">100%</div><div class="sg-lbl" style="color:var(--ok)">NOMINAL</div></div>
+              <div class="sg-cell"><svg viewBox="0 0 20 20" fill="var(--ok)"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg><div class="sg-name">Thermal</div><div class="sg-val" style="color:var(--ok)">96%</div><div class="sg-lbl" style="color:var(--ok)">NOMINAL</div></div>
+              <div class="sg-cell wa"><svg viewBox="0 0 20 20" fill="var(--wa)"><path d="M10 2a5 5 0 00-5 5v2a2 2 0 00-2 2v5a2 2 0 002 2h10a2 2 0 002-2v-5a2 2 0 00-2-2V7a5 5 0 00-5-5z"/></svg><div class="sg-name" style="color:var(--wa)">Solar</div><div class="sg-val" style="color:var(--wa)">67%</div><div class="sg-lbl" style="color:var(--wa)">DUST</div></div>
+            </div>
+            <div class="view-all" style="margin-top:8px"><span>All Systems &amp; Diagnostics</span><span>→</span></div>
+          </div>
+
+          <!-- HEATMAP -->
+          <div data-pnl="sys" data-mode="heat" class="hidden">
+            <div style="font-size:9px;color:var(--t3);font-family:var(--ff-head);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px">System Health Heatmap</div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px">
+              <!-- Each cell is a colored square representing system health -->
+              <div style="aspect-ratio:1;border-radius:5px;background:rgba(255,59,48,.7);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;cursor:pointer" onclick="execAction()"><div style="font-size:8px;font-weight:700;color:#fff;font-family:var(--ff-head)">O₂ SYS</div><div style="font-size:8px;color:rgba(255,255,255,.7);font-family:var(--ff-data)">31%</div></div>
+              <div style="aspect-ratio:1;border-radius:5px;background:rgba(255,149,0,.5);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;cursor:pointer"><div style="font-size:8px;font-weight:700;color:#fff;font-family:var(--ff-head)">POWER</div><div style="font-size:8px;color:rgba(255,255,255,.7);font-family:var(--ff-data)">94%</div></div>
+              <div style="aspect-ratio:1;border-radius:5px;background:rgba(255,149,0,.35);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;cursor:pointer"><div style="font-size:8px;font-weight:700;color:#fff;font-family:var(--ff-head)">WATER</div><div style="font-size:8px;color:rgba(255,255,255,.7);font-family:var(--ff-data)">67%</div></div>
+              <div style="aspect-ratio:1;border-radius:5px;background:rgba(50,215,75,.55);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px"><div style="font-size:8px;font-weight:700;color:#fff;font-family:var(--ff-head)">COMMS</div><div style="font-size:8px;color:rgba(255,255,255,.7);font-family:var(--ff-data)">100%</div></div>
+              <div style="aspect-ratio:1;border-radius:5px;background:rgba(50,215,75,.55);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px"><div style="font-size:8px;font-weight:700;color:#fff;font-family:var(--ff-head)">THERMAL</div><div style="font-size:8px;color:rgba(255,255,255,.7);font-family:var(--ff-data)">96%</div></div>
+              <div style="aspect-ratio:1;border-radius:5px;background:rgba(255,149,0,.35);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px"><div style="font-size:8px;font-weight:700;color:#fff;font-family:var(--ff-head)">SOLAR</div><div style="font-size:8px;color:rgba(255,255,255,.7);font-family:var(--ff-data)">67%</div></div>
+              <div style="aspect-ratio:1;border-radius:5px;background:rgba(50,215,75,.5);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px"><div style="font-size:8px;font-weight:700;color:#fff;font-family:var(--ff-head)">LIFE SUP</div><div style="font-size:8px;color:rgba(255,255,255,.7);font-family:var(--ff-data)">98%</div></div>
+              <div style="aspect-ratio:1;border-radius:5px;background:rgba(50,215,75,.55);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px"><div style="font-size:8px;font-weight:700;color:#fff;font-family:var(--ff-head)">NAV</div><div style="font-size:8px;color:rgba(255,255,255,.7);font-family:var(--ff-data)">100%</div></div>
+            </div>
+            <div style="display:flex;gap:10px;font-size:8.5px;color:var(--t3)">
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:rgba(255,59,48,.7);display:inline-block"></span>Critical</span>
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:rgba(255,149,0,.45);display:inline-block"></span>Warning</span>
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:rgba(50,215,75,.5);display:inline-block"></span>Nominal</span>
+            </div>
+            <div class="view-all" style="margin-top:8px"><span>Full System Diagnostics</span><span>→</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE IMPACT CHART -->
+      <div class="card">
+        <div class="ch">
+          <div class="ch-ic" style="background:rgba(255,106,0,.1)"><svg viewBox="0 0 20 20" fill="var(--pr)"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg></div>
+          <div class="ch-t">Live Impact of Actions</div>
+          <div class="vt" style="margin-left:auto">
+            <button class="vt-b on" onclick="setViz('chart','area',this)">Area</button>
+            <button class="vt-b" onclick="setViz('chart','line',this)">Line</button>
+            <button class="vt-b" onclick="setViz('chart','tbl',this)">Table</button>
+          </div>
+        </div>
+        <div style="padding:10px 13px 12px">
+          <div class="chart-tabs">
+            <button class="ct on" id="ct-o2" onclick="switchChart('o2',this)">Oxygen Level</button>
+            <button class="ct" id="ct-pw" onclick="switchChart('pw',this)">Power Usage</button>
+            <button class="ct" id="ct-tp" onclick="switchChart('tp',this)">Temperature</button>
+          </div>
+
+          <!-- AREA VIEW -->
+          <div data-pnl="chart" data-mode="area">
+            <svg id="impact-svg" width="100%" height="155" viewBox="0 0 530 155" preserveAspectRatio="none" style="border-radius:6px;background:var(--s2)">
+              <defs>
+                <linearGradient id="gCr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF3B30" stop-opacity=".28"/><stop offset="100%" stop-color="#FF3B30" stop-opacity="0"/></linearGradient>
+                <linearGradient id="gOk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#32D74B" stop-opacity=".22"/><stop offset="100%" stop-color="#32D74B" stop-opacity="0"/></linearGradient>
+              </defs>
+              <!-- Grid -->
+              <line x1="0" y1="38" x2="530" y2="38" stroke="rgba(255,255,255,.035)" stroke-width="1"/>
+              <line x1="0" y1="77" x2="530" y2="77" stroke="rgba(255,255,255,.035)" stroke-width="1"/>
+              <line x1="0" y1="116" x2="530" y2="116" stroke="rgba(255,255,255,.035)" stroke-width="1"/>
+              <text x="5" y="36" font-size="8" fill="rgba(255,255,255,.18)" font-family="DM Mono,monospace">100%</text>
+              <text x="5" y="75" font-size="8" fill="rgba(255,255,255,.18)" font-family="DM Mono,monospace">75%</text>
+              <text x="5" y="114" font-size="8" fill="rgba(255,255,255,.18)" font-family="DM Mono,monospace">50%</text>
+              <!-- Safe floor -->
+              <line x1="0" y1="50" x2="530" y2="50" stroke="rgba(255,149,0,.18)" stroke-width="1" stroke-dasharray="5 4"/>
+              <text x="448" y="48" font-size="7.5" fill="rgba(255,149,0,.45)" font-family="DM Mono,monospace">SAFE 85%</text>
+              <!-- Without action area -->
+              <path id="wa-area" d="M0,46 L53,54 L106,63 L160,73 L213,86 L266,100 L320,113 L373,126 L426,139 L530,152 L530,155 L0,155Z" fill="url(#gCr)"/>
+              <path id="wa-line" d="M0,46 L53,54 L106,63 L160,73 L213,86 L266,100 L320,113 L373,126 L426,139 L530,152" fill="none" stroke="var(--cr)" stroke-width="2" stroke-linecap="round"/>
+              <!-- With action area -->
+              <path id="ae-area" d="M213,86 L253,76 L300,60 L346,46 L393,36 L440,30 L490,26 L530,24 L530,155 L213,155Z" fill="url(#gOk)"/>
+              <path id="ae-line" d="M213,86 L253,76 L300,60 L346,46 L393,36 L440,30 L490,26 L530,24" fill="none" stroke="var(--ok)" stroke-width="2" stroke-linecap="round" stroke-dasharray="8 5"/>
+              <!-- Decision point -->
+              <circle cx="213" cy="86" r="4.5" fill="var(--wa)" style="filter:drop-shadow(0 0 4px var(--wa))"/>
+              <line x1="213" y1="20" x2="213" y2="148" stroke="rgba(255,149,0,.25)" stroke-width="1" stroke-dasharray="3 3"/>
+              <!-- Labels -->
+              <text x="70" y="125" font-size="9" fill="rgba(255,59,48,.6)" font-family="Barlow Condensed,sans-serif" font-weight="600">Without Action</text>
+              <text x="320" y="52" font-size="9" fill="rgba(50,215,75,.75)" font-family="Barlow Condensed,sans-serif" font-weight="600">Action Executed</text>
+              <text x="350" y="40" font-size="8.5" fill="rgba(50,215,75,.45)" font-family="Barlow Condensed,sans-serif">Action Executed</text>
+              <!-- Time axis -->
+              <text x="3" y="153" font-size="7.5" fill="rgba(255,255,255,.18)" font-family="DM Mono,monospace">Now</text>
+              <text x="115" y="153" font-size="7.5" fill="rgba(255,255,255,.18)" font-family="DM Mono,monospace">+1h</text>
+              <text x="245" y="153" font-size="7.5" fill="rgba(255,255,255,.18)" font-family="DM Mono,monospace">+2h</text>
+              <text x="373" y="153" font-size="7.5" fill="rgba(255,255,255,.18)" font-family="DM Mono,monospace">+3h</text>
+              <text x="492" y="153" font-size="7.5" fill="rgba(255,255,255,.18)" font-family="DM Mono,monospace">+4h</text>
+            </svg>
+            <div style="display:flex;gap:12px;margin-top:7px">
+              <div style="display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--t3)"><div style="width:14px;height:2px;background:var(--cr)"></div>Without Action</div>
+              <div style="display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--t3)"><div style="width:14px;height:2px;background:var(--ok)"></div>Action Executed</div>
+              <div style="display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--t3)"><div style="width:8px;height:8px;border-radius:50%;background:var(--wa)"></div>Decision Point</div>
+            </div>
+          </div>
+
+          <!-- LINE VIEW -->
+          <div data-pnl="chart" data-mode="line" class="hidden">
+            <svg width="100%" height="155" viewBox="0 0 530 155" preserveAspectRatio="none" style="border-radius:6px;background:var(--s2)">
+              <line x1="0" y1="38" x2="530" y2="38" stroke="rgba(255,255,255,.035)" stroke-width="1"/>
+              <line x1="0" y1="77" x2="530" y2="77" stroke="rgba(255,255,255,.035)" stroke-width="1"/>
+              <line x1="0" y1="116" x2="530" y2="116" stroke="rgba(255,255,255,.035)" stroke-width="1"/>
+              <line x1="0" y1="50" x2="530" y2="50" stroke="rgba(255,149,0,.18)" stroke-width="1" stroke-dasharray="5 4"/>
+              <text x="448" y="48" font-size="7.5" fill="rgba(255,149,0,.45)" font-family="DM Mono,monospace">SAFE 85%</text>
+              <path d="M0,46 L53,54 L106,63 L160,73 L213,86 L266,100 L320,113 L373,126 L426,139 L530,152" fill="none" stroke="var(--cr)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M213,86 L253,76 L300,60 L346,46 L393,36 L440,30 L490,26 L530,24" fill="none" stroke="var(--ok)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="0" cy="46" r="3.5" fill="var(--cr)"/>
+              <circle cx="530" cy="152" r="3.5" fill="var(--cr)"/>
+              <circle cx="213" cy="86" r="5" fill="var(--wa)" style="filter:drop-shadow(0 0 5px var(--wa))"/>
+              <circle cx="530" cy="24" r="3.5" fill="var(--ok)" style="filter:drop-shadow(0 0 5px var(--ok))"/>
+              <text x="3" y="153" font-size="7.5" fill="rgba(255,255,255,.18)" font-family="DM Mono,monospace">Now</text>
+              <text x="492" y="153" font-size="7.5" fill="rgba(255,255,255,.18)" font-family="DM Mono,monospace">+4h</text>
+            </svg>
+            <div style="display:flex;gap:12px;margin-top:7px">
+              <div style="display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--t3)"><div style="width:14px;height:2.5px;background:var(--cr)"></div>Without Action</div>
+              <div style="display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--t3)"><div style="width:14px;height:2.5px;background:var(--ok)"></div>With Action</div>
+            </div>
+          </div>
+
+          <!-- TABLE VIEW -->
+          <div data-pnl="chart" data-mode="tbl" class="hidden">
+            <table style="width:100%;border-collapse:collapse;font-size:10px">
+              <thead><tr>
+                <th style="text-align:left;padding:5px 8px;font-size:8.5px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.09em;border-bottom:1px solid var(--b1);font-family:var(--ff-head)">Time</th>
+                <th style="text-align:left;padding:5px 8px;font-size:8.5px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.09em;border-bottom:1px solid var(--b1);font-family:var(--ff-head)">No Action</th>
+                <th style="text-align:left;padding:5px 8px;font-size:8.5px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.09em;border-bottom:1px solid var(--b1);font-family:var(--ff-head)">With Action</th>
+                <th style="text-align:left;padding:5px 8px;font-size:8.5px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.09em;border-bottom:1px solid var(--b1);font-family:var(--ff-head)">Delta</th>
+              </tr></thead>
+              <tbody>
+                <tr><td style="padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.025);color:var(--t3);font-family:var(--ff-data)">Now</td><td style="padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.025);font-family:var(--ff-data);color:var(--cr)">78%</td><td style="padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.025);font-family:var(--ff-data);color:var(--cr)">78%</td><td style="padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.025);font-family:var(--ff-data);color:var(--t3)">—</td></tr>
+                <tr><td style="padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.025);color:var(--t3);font-family:var(--ff-data)">+30m</td><td style="padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.025);font-family:var(--ff-data);color:var(--cr)">71%</td><td style="padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.025);font-family:var(--ff-data);color:var(--ok)">88%</td><td style="padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.025);font-family:var(--ff-data);color:var(--ok)">+17%</td></tr>
+                <tr><td style="padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.025);color:var(--t3);font-family:var(--ff-data)">+1h</td><td style="padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.025);font-family:var(--ff-data);color:var(--cr)">63%</td><td style="padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.025);font-family:var(--ff-data);color:var(--ok)">93%</td><td style="padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.025);font-family:var(--ff-data);color:var(--ok)">+30%</td></tr>
+                <tr><td style="padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.025);color:var(--t3);font-family:var(--ff-data)">+2h</td><td style="padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.025);font-family:var(--ff-data);color:var(--cr)">49%</td><td style="padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.025);font-family:var(--ff-data);color:var(--ok)">95%</td><td style="padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.025);font-family:var(--ff-data);color:var(--ok)">+46%</td></tr>
+                <tr><td style="padding:5px 8px;color:var(--t3);font-family:var(--ff-data)">+4h</td><td style="padding:5px 8px;font-family:var(--ff-data);color:var(--cr)">CRITICAL</td><td style="padding:5px 8px;font-family:var(--ff-data);color:var(--ok)">96%</td><td style="padding:5px 8px;font-family:var(--ff-data);color:var(--ok)">STABLE</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLONY OVERVIEW -->
+      <div class="card">
+        <div class="ch">
+          <div class="ch-ic" style="background:rgba(10,132,255,.1)"><svg viewBox="0 0 20 20" fill="var(--in)"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg></div>
+          <div><div class="ch-t">Colony Overview</div><div class="ch-sub">All habitats at a glance</div></div>
+          <div class="vt" style="margin-left:auto">
+            <button class="vt-b on" onclick="setViz('colony','tbl',this)">Table</button>
+            <button class="vt-b" onclick="setViz('colony','gauges',this)">Gauges</button>
+            <button class="vt-b" onclick="setViz('colony','bars',this)">Bars</button>
+          </div>
+        </div>
+        <div style="padding:8px 12px 10px">
+
+          <!-- TABLE VIEW -->
+          <div data-pnl="colony" data-mode="tbl">
+            <table class="ctbl">
+              <thead><tr><th>Habitat</th><th>Oxygen</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td style="font-family:var(--ff-head);font-size:12px;font-weight:600;color:var(--t1)">Habitat C</td><td><div class="obar-bg"><div class="obar-fill" style="width:78%;background:var(--cr)"></div></div><span class="oval" style="color:var(--cr)">78%</span></td><td><span class="hstat cr">CRITICAL</span></td><td><button class="hbtn cr" onclick="execAction()">Take Action</button></td></tr>
+                <tr><td style="font-family:var(--ff-head);font-size:12px;font-weight:600;color:var(--t2)">Habitat A</td><td><div class="obar-bg"><div class="obar-fill" style="width:92%;background:var(--ok)"></div></div><span class="oval" style="color:var(--ok)">92%</span></td><td><span class="hstat ok">NORMAL</span></td><td><button class="hbtn none">None</button></td></tr>
+                <tr><td style="font-family:var(--ff-head);font-size:12px;font-weight:600;color:var(--t2)">Habitat B</td><td><div class="obar-bg"><div class="obar-fill" style="width:91%;background:var(--ok)"></div></div><span class="oval" style="color:var(--ok)">91%</span></td><td><span class="hstat ok">NORMAL</span></td><td><button class="hbtn none">None</button></td></tr>
+                <tr><td style="font-family:var(--ff-head);font-size:12px;font-weight:600;color:var(--t2)">Habitat D</td><td><div class="obar-bg"><div class="obar-fill" style="width:85%;background:var(--wa)"></div></div><span class="oval" style="color:var(--wa)">85%</span></td><td><span class="hstat wa">WARNING</span></td><td><button class="hbtn wa">Monitor</button></td></tr>
+                <tr><td style="font-family:var(--ff-head);font-size:12px;font-weight:600;color:var(--t2)">Greenhouse</td><td><div class="obar-bg"><div class="obar-fill" style="width:88%;background:var(--ok)"></div></div><span class="oval" style="color:var(--ok)">88%</span></td><td><span class="hstat ok">NORMAL</span></td><td><button class="hbtn none">None</button></td></tr>
+              </tbody>
+            </table>
+            <div style="display:flex;gap:5px;margin-top:8px">
+              <button class="btn-sm gh" style="flex:1;padding:6px">Colony Map</button>
+              <button class="btn-sm gh" style="flex:1;padding:6px">Hab History</button>
+            </div>
+          </div>
+
+          <!-- GAUGES VIEW -->
+          <div data-pnl="colony" data-mode="gauges" class="hidden">
+            <div class="cg-grid">
+              <div class="cg-cell cr">
+                <div class="cg-name" style="color:var(--cr)">HAB C</div>
+                <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="8"/><circle cx="26" cy="26" r="20" fill="none" stroke="var(--cr)" stroke-width="8" stroke-dasharray="98.0 27.6" stroke-dashoffset="-31.4" stroke-linecap="round" style="filter:drop-shadow(0 0 5px rgba(255,59,48,.7));animation:crpulse 1.5s infinite"/><text x="26" y="30" text-anchor="middle" fill="var(--cr)" font-size="10" font-weight="700" font-family="DM Mono,monospace">78%</text></svg>
+                <div class="cg-val" style="color:var(--cr)">CRITICAL</div>
+                <button class="hbtn cr" style="font-size:8px;padding:3px 6px;margin-top:2px" onclick="execAction()">ACT</button>
+              </div>
+              <div class="cg-cell"><div class="cg-name">HAB A</div><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="8"/><circle cx="26" cy="26" r="20" fill="none" stroke="var(--ok)" stroke-width="8" stroke-dasharray="115.6 9.9" stroke-dashoffset="-31.4" stroke-linecap="round" style="filter:drop-shadow(0 0 4px rgba(50,215,75,.35))"/><text x="26" y="30" text-anchor="middle" fill="var(--ok)" font-size="10" font-weight="700" font-family="DM Mono,monospace">92%</text></svg><div class="cg-val" style="color:var(--ok)">NORMAL</div></div>
+              <div class="cg-cell"><div class="cg-name">HAB B</div><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="8"/><circle cx="26" cy="26" r="20" fill="none" stroke="var(--ok)" stroke-width="8" stroke-dasharray="114.4 11.2" stroke-dashoffset="-31.4" stroke-linecap="round" style="filter:drop-shadow(0 0 4px rgba(50,215,75,.3))"/><text x="26" y="30" text-anchor="middle" fill="var(--ok)" font-size="10" font-weight="700" font-family="DM Mono,monospace">91%</text></svg><div class="cg-val" style="color:var(--ok)">NORMAL</div></div>
+              <div class="cg-cell"><div class="cg-name" style="color:var(--wa)">HAB D</div><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="8"/><circle cx="26" cy="26" r="20" fill="none" stroke="var(--wa)" stroke-width="8" stroke-dasharray="106.8 18.8" stroke-dashoffset="-31.4" stroke-linecap="round"/><text x="26" y="30" text-anchor="middle" fill="var(--wa)" font-size="10" font-weight="700" font-family="DM Mono,monospace">85%</text></svg><div class="cg-val" style="color:var(--wa)">WATCH</div></div>
+              <div class="cg-cell"><div class="cg-name">GREEN</div><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="8"/><circle cx="26" cy="26" r="20" fill="none" stroke="var(--ok)" stroke-width="8" stroke-dasharray="110.6 15.0" stroke-dashoffset="-31.4" stroke-linecap="round"/><text x="26" y="30" text-anchor="middle" fill="var(--ok)" font-size="10" font-weight="700" font-family="DM Mono,monospace">88%</text></svg><div class="cg-val" style="color:var(--ok)">NORMAL</div></div>
+            </div>
+            <div style="display:flex;gap:5px;margin-top:8px"><button class="btn-sm gh" style="flex:1;padding:6px">Colony Map</button><button class="btn-sm gh" style="flex:1;padding:6px">History</button></div>
+          </div>
+
+          <!-- BARS VIEW -->
+          <div data-pnl="colony" data-mode="bars" class="hidden">
+            <div style="display:flex;flex-direction:column;gap:7px">
+              <div><div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px"><span style="font-family:var(--ff-head);font-weight:700;color:var(--cr)">Habitat C !</span><span style="font-family:var(--ff-data);color:var(--cr)">78%</span></div><div style="height:10px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden"><div style="width:78%;height:100%;background:var(--cr);border-radius:4px;animation:crpulse 1.5s infinite"></div></div><div style="font-size:8.5px;color:var(--t3);margin-top:2px">CRITICAL — Take Action</div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px"><span style="font-family:var(--ff-head);font-weight:600;color:var(--t2)">Habitat A</span><span style="font-family:var(--ff-data);color:var(--ok)">92%</span></div><div style="height:10px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden"><div style="width:92%;height:100%;background:var(--ok);border-radius:4px"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px"><span style="font-family:var(--ff-head);font-weight:600;color:var(--t2)">Habitat B</span><span style="font-family:var(--ff-data);color:var(--ok)">91%</span></div><div style="height:10px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden"><div style="width:91%;height:100%;background:var(--ok);border-radius:4px"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px"><span style="font-family:var(--ff-head);font-weight:600;color:var(--wa)">Habitat D</span><span style="font-family:var(--ff-data);color:var(--wa)">85%</span></div><div style="height:10px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden"><div style="width:85%;height:100%;background:var(--wa);border-radius:4px"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px"><span style="font-family:var(--ff-head);font-weight:600;color:var(--t2)">Greenhouse</span><span style="font-family:var(--ff-data);color:var(--ok)">88%</span></div><div style="height:10px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden"><div style="width:88%;height:100%;background:var(--ok);border-radius:4px"></div></div></div>
+            </div>
+            <!-- Safe floor line indicator -->
+            <div style="display:flex;align-items:center;gap:6px;margin-top:8px;padding:5px 8px;background:rgba(255,149,0,.06);border:1px solid rgba(255,149,0,.15);border-radius:5px">
+              <div style="width:20px;height:1.5px;background:var(--wa);border-radius:1px"></div>
+              <span style="font-size:9px;color:var(--wa);font-family:var(--ff-head)">Safe floor: 85% — Hab C BELOW threshold</span>
+            </div>
+            <div style="display:flex;gap:5px;margin-top:7px"><button class="btn-sm cr" style="flex:1;padding:6px" onclick="execAction()">Fix Hab C</button><button class="btn-sm gh" style="flex:1;padding:6px">Colony Map</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ BOTTOM 4-COL ══ -->
+    <div class="bottom">
+
+      <!-- AI ASSISTANT -->
+      <div class="card">
+        <div class="ch"><div class="ch-ic" style="background:rgba(255,106,0,.1)"><svg viewBox="0 0 20 20" fill="var(--pr)"><path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z"/><path d="M15 7v2a4 4 0 01-4 4H9.828l-1.766 1.767c.28.149.599.233.938.233h2l3 3v-3h2a2 2 0 002-2V9a2 2 0 00-2-2h-1z"/></svg></div><div class="ch-t">AI Assistant</div></div>
+        <div style="padding:10px 12px">
+          <div class="ai-msg-wrap">
+            <div class="ai-ava"><div class="ai-dot"></div></div>
+            <div><div class="ai-msg-txt">I've analyzed <strong>127 scenarios</strong>. Taking Action 1 (Increase O₂ Production) is the best option with <strong>94% success probability</strong>.</div><div class="ai-note">Analyzed 12 seconds ago · SOL 847</div></div>
+          </div>
+          <div class="ai-btns">
+            <button class="ai-main-btn">VIEW DETAILS</button>
+            <div class="ai-row">
+              <button class="btn-sm gh" style="padding:6px;text-align:center">Ask Question</button>
+              <button class="btn-sm gh" style="padding:6px;text-align:center">Run Sim</button>
+              <button class="btn-sm gh" style="padding:6px;text-align:center">History</button>
+              <button class="btn-sm gh" style="padding:6px;text-align:center">Settings</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CREW NOTIFICATIONS -->
+      <div class="card">
+        <div class="ch"><div class="ch-ic" style="background:rgba(10,132,255,.1)"><svg viewBox="0 0 20 20" fill="var(--in)"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg></div><div class="ch-t">Crew Notifications</div><span class="ch-bd cr" style="margin-left:auto">3 ALERTS</span></div>
+        <div style="padding:10px 12px">
+          <div class="crew-notif">
+            <div class="crew-notif-ic"><svg viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg></div>
+            <div class="crew-ntxt"><strong>3 crew members in Habitat C</strong> notified about oxygen situation. Dr. Tanaka showing elevated vitals (HR 142, SpO₂ 91%).</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <button class="btn btn-ghost" style="font-size:11px;padding:7px;font-family:var(--ff-head);font-weight:700;letter-spacing:.06em">VIEW CREW STATUS</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+              <button class="btn-sm gh" style="padding:6px;text-align:center">Message</button>
+              <button class="btn-sm cr" style="padding:6px;text-align:center">Med Protocol</button>
+              <button class="btn-sm gh" style="padding:6px;text-align:center">Vitals</button>
+              <button class="btn-sm gh" style="padding:6px;text-align:center">Evacuate</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MISSION PRIORITY -->
+      <div class="card">
+        <div class="ch"><div class="ch-ic" style="background:rgba(255,59,48,.12)"><svg viewBox="0 0 20 20" fill="var(--cr)"><path fill-rule="evenodd" d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z" clip-rule="evenodd"/></svg></div><div class="ch-t">Mission Priority</div></div>
+        <div style="padding:10px 12px">
+          <div class="mp-text">Maintain safe oxygen levels across all habitats. Current critical: <strong style="color:var(--cr)">Habitat C</strong> below safe threshold.</div>
+          <div class="mp-list">
+            <div class="mp-row"><span class="mp-rlbl">P1 — O₂ Restoration</span><span class="mp-rval cr">ACTIVE</span></div>
+            <div class="mp-row"><span class="mp-rlbl">P2 — Water Conservation</span><span class="mp-rval wa">PENDING</span></div>
+            <div class="mp-row"><span class="mp-rlbl">P3 — Power Management</span><span class="mp-rval wa">PENDING</span></div>
+            <div class="mp-row"><span class="mp-rlbl">P4 — Earth Relay</span><span class="mp-rval ok">ACTIVE</span></div>
+          </div>
+          <button class="btn-miss-cr">MISSION CRITICAL</button>
+          <div style="display:flex;gap:5px;margin-top:6px">
+            <button class="btn-sm gh" style="flex:1;padding:5px">Update Priority</button>
+            <button class="btn-sm gh" style="flex:1;padding:5px">Mission Log</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT ACTIONS -->
+      <div class="card">
+        <div class="ch"><div class="ch-ic" style="background:rgba(50,215,75,.1)"><svg viewBox="0 0 20 20" fill="var(--ok)"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg></div><div class="ch-t">Recent Actions</div><button style="margin-left:auto;background:transparent;border:none;color:var(--t3);font-size:14px;cursor:pointer;transition:color .14s;padding:0" onmouseover="this.style.color='var(--t2)'" onmouseout="this.style.color='var(--t3)'">→</button></div>
+        <div style="padding:8px 12px">
+          <div class="rec-item"><div class="rec-dot" style="background:var(--ok)"></div><div class="rec-body"><div class="rec-txt">Power load reduced in Habitat B</div><div class="rec-time">5 min ago</div></div><div class="rec-arr">→</div></div>
+          <div class="rec-item"><div class="rec-dot" style="background:var(--ok)"></div><div class="rec-body"><div class="rec-txt">Water recycling optimized</div><div class="rec-time">18 min ago</div></div><div class="rec-arr">→</div></div>
+          <div class="rec-item"><div class="rec-dot" style="background:var(--wa)"></div><div class="rec-body"><div class="rec-txt">Crew alert sent to Habitat C</div><div class="rec-time">23 min ago</div></div><div class="rec-arr">→</div></div>
+          <div class="rec-item"><div class="rec-dot" style="background:var(--cr)"></div><div class="rec-body"><div class="rec-txt">O₂ critical threshold triggered</div><div class="rec-time">28 min ago</div></div><div class="rec-arr">→</div></div>
+          <button style="width:100%;background:rgba(255,255,255,.025);border:1px solid var(--b1);color:var(--t3);padding:6px;border-radius:5px;font-size:9.5px;font-family:var(--ff-head);font-weight:700;cursor:pointer;margin-top:8px;letter-spacing:.04em;transition:all .14s" onmouseover="this.style.color='var(--t2)'" onmouseout="this.style.color='var(--t3)'">FULL ACTION LOG</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end scroll -->
+</div><!-- end main -->
+</div><!-- end app -->
+
+<script>
+// ═══ SUB-TAB DATA (exact IA structure) ═══════════════════════
+const subData = {
+  dashboard:['Critical Alerts (Top)','System Health Snapshot','Oxygen Snapshot','Crew Health Summary','Resource Status','AI Insights (Quick)','Recent Events'],
+  alerts:['Active Alerts · Critical / Warning / Info','Alert Details','Suggested Actions (AI)','Alert History','Alert Settings & Preferences'],
+  oxygen:['Oxygen Levels (Real-time)','Production vs Consumption','Trend Graphs','System Health','Controls / Actions','Oxygen History'],
+  crew:['Crew Overview (All Members)','Individual Profile · Vitals / Risk Score','Health Alerts','Medical Actions & Protocols','Health History & Records'],
+  resources:['Resource Overview · Water / Food / Energy','Consumption vs Regeneration','Time-to-Depletion','Optimization Suggestions','Trends & Forecasts','Resource History'],
+  systems:['System Overview','Individual Systems · O₂ Gen / Power / Habitat','System Health','Degradation Tracking','Maintenance Actions','Diagnostics'],
+  predictions:['Risk Forecasts','Failure Predictions','Trend Analysis','Recommended Actions','Confidence Levels','What-if Simulation'],
+  logs:['Event Logs','Alerts History','Actions Taken','System Changes','Timeline View'],
+  settings:['Role & Access Management','Alert Preferences','System Configurations','Data & Sensors Management','Appearance & Language']
+};
+const subBadge={alerts:{0:'cr'},crew:{2:'cr'},oxygen:{0:'cr'}};
+
+function buildSubtabs(sec){
+  const el=document.getElementById('stabs');
+  const tabs=subData[sec]||[];
+  el.innerHTML=tabs.map((t,i)=>{
+    const bd=subBadge[sec]&&subBadge[sec][i];
+    const bdge=bd?`<span style="font-size:7px;padding:1px 4px;border-radius:3px;background:rgba(255,59,48,.18);color:var(--cr);font-family:var(--ff-data);font-weight:700;margin-left:3px">!</span>`:'';
+    return `<button class="stab${i===0?' on':''}" onclick="activeSub(this)">${t}${bdge}</button>`;
+  }).join('');
+}
+function activeSub(b){document.querySelectorAll('.stab').forEach(s=>s.classList.remove('on'));b.classList.add('on')}
+
+// ═══ NAV (sidebar + maintabs) ════════════════════════════════
+function nav(el){
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  el.classList.add('on');
+  const sec=el.dataset.sec;
+  syncMaintab(sec);
+  buildSubtabs(sec);
+  document.querySelector('.scroll').scrollTop=0;
+}
+function nav2(el){
+  document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  const sec=el.dataset.sec;
+  syncSidebar(sec);
+  buildSubtabs(sec);
+  document.querySelector('.scroll').scrollTop=0;
+}
+function syncMaintab(sec){document.querySelectorAll('.mtab').forEach(b=>{b.classList.toggle('on',b.dataset.sec===sec)})}
+function syncSidebar(sec){document.querySelectorAll('.ni').forEach(n=>{n.classList.toggle('on',n.dataset.sec===sec)})}
+
+// ═══ VIZ TOGGLE ══════════════════════════════════════════════
+function setViz(pnl,mode,btn){
+  document.querySelectorAll(`[data-pnl="${pnl}"]`).forEach(el=>el.classList.toggle('hidden',el.dataset.mode!==mode));
+  const grp=btn.closest('.vt');
+  if(grp) grp.querySelectorAll('.vt-b').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+// ═══ CHART TAB SWITCHER ══════════════════════════════════════
+const chartPaths={
+  o2:{
+    wAr:"M0,46 L53,54 L106,63 L160,73 L213,86 L266,100 L320,113 L373,126 L426,139 L530,152 L530,155 L0,155Z",
+    wL:"M0,46 L53,54 L106,63 L160,73 L213,86 L266,100 L320,113 L373,126 L426,139 L530,152",
+    aAr:"M213,86 L253,76 L300,60 L346,46 L393,36 L440,30 L490,26 L530,24 L530,155 L213,155Z",
+    aL:"M213,86 L253,76 L300,60 L346,46 L393,36 L440,30 L490,26 L530,24"
+  },
+  pw:{
+    wAr:"M0,75 L53,72 L106,78 L160,85 L213,92 L266,98 L320,108 L373,114 L426,120 L530,128 L530,155 L0,155Z",
+    wL:"M0,75 L53,72 L106,78 L160,85 L213,92 L266,98 L320,108 L373,114 L426,120 L530,128",
+    aAr:"M213,92 L253,85 L300,78 L346,72 L393,68 L440,66 L490,68 L530,70 L530,155 L213,155Z",
+    aL:"M213,92 L253,85 L300,78 L346,72 L393,68 L440,66 L490,68 L530,70"
+  },
+  tp:{
+    wAr:"M0,68 L53,65 L106,70 L160,74 L213,78 L266,82 L320,86 L373,90 L426,93 L530,96 L530,155 L0,155Z",
+    wL:"M0,68 L53,65 L106,70 L160,74 L213,78 L266,82 L320,86 L373,90 L426,93 L530,96",
+    aAr:"M213,78 L253,73 L300,68 L346,64 L393,61 L440,60 L490,61 L530,62 L530,155 L213,155Z",
+    aL:"M213,78 L253,73 L300,68 L346,64 L393,61 L440,60 L490,61 L530,62"
+  }
+};
+function switchChart(key,btn){
+  document.querySelectorAll('.ct').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  const d=chartPaths[key];if(!d)return;
+  ['wa-area','ae-area'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.setAttribute('d',i===0?d.wAr:d.aAr)});
+  ['wa-line','ae-line'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.setAttribute('d',i===0?d.wL:d.aL)});
+}
+
+// ═══ ACTION CARD SELECTION + AI PREVIEW UPDATE ═══════════════
+const aioData={
+  1:{o2:'96%',o2bw:'96%',ttc:'+2.6 hrs',ttcbw:'65%',pw:'+12%',pwbw:'72%',risk:'LOW',riskbw:'18%',conf:'94%',confw:'94%',o2c:'var(--ok)',pwc:'var(--wa)',riskc:'var(--ok)'},
+  2:{o2:'84%',o2bw:'84%',ttc:'+1.1 hrs',ttcbw:'55%',pw:'-8%',pwbw:'42%',risk:'MEDIUM',riskbw:'45%',conf:'81%',confw:'81%',o2c:'var(--ok)',pwc:'var(--ok)',riskc:'var(--wa)'},
+  3:{o2:'81%',o2bw:'81%',ttc:'+0.7 hrs',ttcbw:'35%',pw:'+2%',pwbw:'62%',risk:'MED-HIGH',riskbw:'55%',conf:'73%',confw:'73%',o2c:'var(--wa)',pwc:'var(--wa)',riskc:'var(--wa)'},
+  4:{o2:'100%',o2bw:'100%',ttc:'+4.0 hrs',ttcbw:'100%',pw:'0%',pwbw:'5%',risk:'LOW',riskbw:'15%',conf:'68%',confw:'68%',o2c:'var(--ok)',pwc:'var(--ok)',riskc:'var(--ok)'}
+};
+function pickAction(card,n){
+  document.querySelectorAll('.ac').forEach(c=>c.classList.remove('sel'));
+  card.classList.add('sel');
+  const d=aioData[n];if(!d)return;
+  const s=id=>document.getElementById(id);
+  if(s('aio-o2')){s('aio-o2').textContent=d.o2;s('aio-o2').style.color=d.o2c;}
+  if(s('aio-o2b'))s('aio-o2b').style.width=d.o2bw;
+  if(s('aio-ttc'))s('aio-ttc').textContent=d.ttc;
+  if(s('aio-ttcb'))s('aio-ttcb').style.width=d.ttcbw;
+  if(s('aio-pw')){s('aio-pw').textContent=d.pw;s('aio-pw').style.color=d.pwc;}
+  if(s('aio-pwb'))s('aio-pwb').style.width=d.pwbw;
+  if(s('aio-risk')){s('aio-risk').innerHTML=d.risk+' <span style="font-size:8.5px;color:var(--t3)">(after action)</span>';s('aio-risk').style.color=d.riskc;}
+  if(s('aio-riskb'))s('aio-riskb').style.width=d.riskbw;
+  if(s('aio-conf'))s('aio-conf').style.width=d.confw;
+  if(s('aio-conf-val'))s('aio-conf-val').textContent=d.conf;
+}
+
+// ═══ COUNTDOWN TIMER ═════════════════════════════════════════
+let secs=22*60+14;
+setInterval(()=>{
+  secs=Math.max(0,secs-1);
+  const m=Math.floor(secs/60),s=secs%60;
+  const ts=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  const t=document.getElementById('timer'),t2=document.getElementById('timer2');
+  if(t)t.textContent=ts;if(t2)t2.textContent=ts;
+  // Slowly drop O2
+  const o2el=document.getElementById('hero-o2');
+  if(o2el){const cur=parseFloat(o2el.textContent)||78;if(cur>60)o2el.textContent=(cur-0.01).toFixed(1);}
+},1000);
+
+// ═══ CLOCK ═══════════════════════════════════════════════════
+function tick(){const t=new Date(),pad=n=>String(n).padStart(2,'0'),el=document.getElementById('clk');if(el)el.textContent=pad(t.getUTCHours())+':'+pad(t.getUTCMinutes())+' UTC'}
+setInterval(tick,1000);tick();
+
+// ═══ ACTION FEEDBACK ═════════════════════════════════════════
+function execAction(){
+  const b=document.getElementById('exec-btn');
+  if(!b)return;
+  b.style.background='var(--ok)';b.style.boxShadow='0 0 18px var(--ok-glow)';
+  b.innerHTML='<svg width="11" height="11" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg> EXECUTED';
+  setTimeout(()=>{b.style.background='var(--cr)';b.style.boxShadow='0 0 18px var(--cr-glow)';b.innerHTML='<svg width="11" height="11" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg> EXECUTE NOW';},3000);
+}
+function simAction(){const b=document.querySelector('.btn-ghost');if(!b)return;const o=b.innerHTML;b.innerHTML='Simulating...';b.style.color='var(--pr)';setTimeout(()=>{b.innerHTML=o;b.style.color='';},2000);}
+function applyAct(b,lbl){const o=b.textContent;b.textContent='✓ '+lbl+'ED';b.style.background='rgba(50,215,75,.12)';b.style.color='var(--ok)';b.style.borderColor='rgba(50,215,75,.25)';setTimeout(()=>{b.textContent=o;b.style.background='';b.style.color='';b.style.borderColor='';},2500);}
+
+// ═══ INIT ═════════════════════════════════════════════════════
+buildSubtabs('dashboard');
+</script>
+</body>
+</html>
